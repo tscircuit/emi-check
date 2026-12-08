@@ -10,5 +10,5 @@
     "noEmit": true,
     "types": ["bun", "tscircuit"]
   },
-  "include": ["tests"]
+  "include": ["src", "tests"]
 }

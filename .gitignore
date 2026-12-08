@@ -1,2 +1,4 @@
 node_modules/
+.emi-cache/
+.work/
 .tscircuit/
