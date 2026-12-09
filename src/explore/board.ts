@@ -1,9 +1,10 @@
+import { distance } from "@tscircuit/math-utils"
 import { cju } from "@tscircuit/circuit-json-util"
 import type { CircuitJson, PcbPort, PcbTrace } from "circuit-json"
 import { connect, type ConnectedNet, isGround } from "../connectivity"
 import { type ComponentsById, sourceModel } from "../clock-source"
 import { harmonicCurrent } from "../emission"
-import { boardOutline, distance, traceGeometry } from "../geometry"
+import { boardOutline, traceGeometry } from "../geometry"
 import { resolveOptions } from "../options"
 import type { EmiConfig, NetAnnotation } from "../types"
 

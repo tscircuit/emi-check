@@ -1,3 +1,9 @@
+import {
+  type Bounds,
+  distance,
+  isPointInsidePolygon,
+  pointToSegmentClosestPoint,
+} from "@tscircuit/math-utils"
 import type {
   LayerRef,
   PcbBoard,
@@ -8,7 +14,6 @@ import type {
   Point,
 } from "circuit-json"
 
-export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 export const between = ({
   a,
   b,
@@ -18,14 +23,7 @@ export const between = ({
   y: a.y + (b.y - a.y) * fraction,
 })
 
-export interface Box {
-  minX: number
-  minY: number
-  maxX: number
-  maxY: number
-}
-
-export function bounds(points: Point[]): Box {
+export function bounds(points: Point[]): Bounds {
   const box = {
     minX: Infinity,
     minY: Infinity,
@@ -45,7 +43,7 @@ export function intersects({
   a,
   b,
   margin,
-}: { a: Box; b: Box; margin: number }) {
+}: { a: Bounds; b: Bounds; margin: number }) {
   return (
     a.minX <= b.maxX + margin &&
     a.maxX >= b.minX - margin &&
@@ -91,39 +89,12 @@ export function boardOutline(board?: PcbBoard): Point[] {
     : []
 }
 
-export function inside(p: Point, ring: Point[]) {
-  let inside = false
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const { x, y } = ring[i]
-    const previous = ring[j]
-    if (
-      y > p.y !== previous.y > p.y &&
-      p.x < ((previous.x - x) * (p.y - y)) / (previous.y - y) + x
-    ) {
-      inside = !inside
-    }
-  }
-  return inside
-}
-
-export function nearestOnSegment(
-  p: Point,
-  { a, b }: { a: Point; b: Point },
-): Point {
-  const dx = b.x - a.x
-  const dy = b.y - a.y
-  const lengthSquared = dx * dx + dy * dy
-  if (!lengthSquared) return a
-  const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSquared
-  return between({ a, b, fraction: Math.max(0, Math.min(1, t)) })
-}
-
 export function boundaryDistance(p: Point, ring: Point[]) {
   let nearest = Infinity
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     nearest = Math.min(
       nearest,
-      distance(p, nearestOnSegment(p, { a: ring[j], b: ring[i] })),
+      distance(p, pointToSegmentClosestPoint(p, ring[j], ring[i])),
     )
   }
   return nearest
@@ -181,8 +152,8 @@ export function pourRings(pour: PcbCopperPour): Point[][] {
 
 export function distanceToCopper(p: Point, rings: Point[][]) {
   const [outer, ...holes] = rings
-  if (!inside(p, outer)) return boundaryDistance(p, outer)
-  const hole = holes.find((ring) => inside(p, ring))
+  if (!isPointInsidePolygon(p, outer)) return boundaryDistance(p, outer)
+  const hole = holes.find((ring) => isPointInsidePolygon(p, ring))
   return hole ? boundaryDistance(p, hole) : 0
 }
 

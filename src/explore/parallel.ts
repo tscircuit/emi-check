@@ -1,5 +1,6 @@
+import { distance } from "@tscircuit/math-utils"
 import type { Point } from "circuit-json"
-import { distance, type Segment } from "../geometry"
+import type { Segment } from "../geometry"
 
 const epsilon = 1e-7
 const vector = (a: Point, b: Point) => ({ x: b.x - a.x, y: b.y - a.y })

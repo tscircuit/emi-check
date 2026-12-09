@@ -1,5 +1,6 @@
+import { distance } from "@tscircuit/math-utils"
 import type { PcbPlatedHole, PcbSmtPad, Point } from "circuit-json"
-import { distance, rectangle } from "./geometry"
+import { rectangle } from "./geometry"
 
 export function roundedRectangle({
   center,

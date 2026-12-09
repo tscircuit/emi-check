@@ -22,7 +22,10 @@
   "exports": "./src/index.ts",
   "dependencies": {
     "@tscircuit/circuit-json-util": "^0.0.137",
+    "@tscircuit/math-utils": "0.0.39",
+    "@tscircuit/solver-utils": "0.0.25",
     "circuit-json": "^0.0.567",
+    "graphics-debug": "0.0.101",
     "transformation-matrix": "^2.16.1"
   }
 }

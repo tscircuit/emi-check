@@ -1,13 +1,7 @@
+import { distance, pointToSegmentClosestPoint } from "@tscircuit/math-utils"
 import type { Point } from "circuit-json"
 import type { Copper } from "./copper"
-import {
-  between,
-  bounds,
-  distance,
-  distanceToCopper,
-  intersects,
-  nearestOnSegment,
-} from "./geometry"
+import { between, bounds, distanceToCopper, intersects } from "./geometry"
 
 export const tolerance = 1e-8 // mm for point comparisons, fraction for interval endpoints
 type Range = [number, number]
@@ -95,7 +89,7 @@ export function copperAnchors(
     let nearest: Point | undefined
     let nearestDistance = limit
     for (const [a, b] of edges(rings)) {
-      const candidate = nearestOnSegment(point, { a, b })
+      const candidate = pointToSegmentClosestPoint(point, a, b)
       const offset = distance(candidate, point)
       if (offset <= nearestDistance) {
         nearest = candidate

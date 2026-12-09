@@ -30,15 +30,16 @@ export function netCache(dir: string | false) {
   const stats = { hits: 0, misses: 0 }
   return {
     stats,
-    get(input: unknown, compute: () => EmiNetReport) {
+    lookup(input: unknown): EmiNetReport | undefined {
       if (dir === false) {
         stats.misses++
-        return compute()
+        return undefined
       }
       const hash = cacheHash({ version, input })
-      const file = join(dir, hash + ".json")
       try {
-        const entry = JSON.parse(readFileSync(file, "utf8"))
+        const entry = JSON.parse(
+          readFileSync(join(dir, hash + ".json"), "utf8"),
+        )
         if (
           entry?.hash === hash &&
           Array.isArray(entry.result?.harmonics) &&
@@ -55,18 +56,21 @@ export function netCache(dir: string | false) {
           throw error
       }
       stats.misses++
-      const result = compute()
+      return undefined
+    },
+    store({ input, result }: { input: unknown; result: EmiNetReport }) {
+      if (dir === false) return
+      const hash = cacheHash({ version, input })
       mkdirSync(dir, { recursive: true })
       const temporary = join(dir, hash + "." + randomUUID() + ".tmp")
       try {
         writeFileSync(temporary, JSON.stringify({ hash, result }), {
           flag: "wx",
         })
-        renameSync(temporary, file)
+        renameSync(temporary, join(dir, hash + ".json"))
       } finally {
         rmSync(temporary, { force: true })
       }
-      return result
     },
   }
 }

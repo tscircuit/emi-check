@@ -1,6 +1,6 @@
+import { distance } from "@tscircuit/math-utils"
 import type { PcbPort, PcbTrace, SourcePort } from "circuit-json"
 import { microstrip, SPEED_OF_LIGHT } from "../emission"
-import { distance } from "../geometry"
 import { joinsPads, nameOf, type ExplorationBoard } from "./board"
 
 function directLeg(

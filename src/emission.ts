@@ -1,5 +1,5 @@
 import limitProfiles from "./limits.json"
-import type { EmiNetReport, Harmonic, ClockSource, StandardId } from "./types"
+import type { ClockSource, EmiNetReport, Harmonic, StandardId } from "./types"
 
 export const SPEED_OF_LIGHT = 299_792_458
 const nominalAntennaImpedanceOhms = 150
