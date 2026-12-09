@@ -1,7 +1,7 @@
-import type { LayerRef, Point } from "circuit-json"
 import { distance, isPointInsidePolygon } from "@tscircuit/math-utils"
-import { guidedLengthLimitMm } from "../emission"
-import { between, boundaryDistance, type Segment } from "../geometry"
+import type { LayerRef, Point } from "circuit-json"
+import { type Segment, between, boundaryDistance } from "../geometry"
+import { guidedLengthLimitMm } from "../guided-length-limit-mm"
 import type { RuleViolation } from "../types"
 import { ClockNetStageSolver } from "./ClockNetStageSolver"
 import type {
@@ -9,63 +9,8 @@ import type {
   AnalyzedTrace,
   ReturnRun,
 } from "./EmiAnalysisState"
-
-interface EdgeClearance {
-  point: Point
-  layer: LayerRef
-  clearance: number
-  threshold: number
-}
-
-function closestEdge(
-  {
-    segment,
-    threshold,
-    outline,
-    sampleCount,
-  }: {
-    segment: Segment
-    threshold: number
-    outline: Point[]
-    sampleCount: number
-  },
-  edge?: EdgeClearance,
-) {
-  if (!outline.length) return edge
-  const { a, b, width, layer } = segment
-  const endpoints = [a, b]
-  for (let i = 0; i < endpoints.length + sampleCount; i++) {
-    const point =
-      endpoints[i] ??
-      between({ a, b, fraction: (i - endpoints.length + 0.5) / sampleCount })
-    const edgeDistance = boundaryDistance(point, outline)
-    const clearance =
-      (isPointInsidePolygon(point, outline) ? edgeDistance : -edgeDistance) -
-      width / 2
-    if (
-      clearance < threshold &&
-      (!edge || clearance - threshold < edge.clearance - edge.threshold)
-    ) {
-      edge = { point, layer, clearance, threshold }
-    }
-  }
-  return edge
-}
-
-function runMidpoint({ points, lengthMm }: ReturnRun) {
-  let remaining = lengthMm / 2
-  for (let i = 1; i < points.length; i++) {
-    const span = distance(points[i - 1], points[i])
-    if (span >= remaining)
-      return between({
-        a: points[i - 1],
-        b: points[i],
-        fraction: remaining / span,
-      })
-    remaining -= span
-  }
-  return points[0]
-}
+import { type EdgeClearance, closestEdge } from "./closest-edge"
+import { runMidpoint } from "./run-midpoint"
 
 /** Evaluates EMC layout rules: reference continuity, board-edge clearance, electrical length, layer-change stitching and crystal placement. */
 export class EmcDesignRuleSolver extends ClockNetStageSolver {

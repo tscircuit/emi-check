@@ -1,31 +1,11 @@
-import type { LayerRef, Point } from "circuit-json"
 import { distance } from "@tscircuit/math-utils"
+import type { LayerRef, Point } from "circuit-json"
 import { between } from "../geometry"
 import { tolerance } from "../return-coverage"
 import { makeReturnSolver } from "../return-solver"
 import { ClockNetStageSolver } from "./ClockNetStageSolver"
 import type { AnalyzedClockNet, AnalyzedTrace } from "./EmiAnalysisState"
-
-interface OpenRun {
-  points: Point[]
-  layer: LayerRef
-  lengthMm: number
-  covered: boolean
-}
-
-function closeRun(
-  { trace, coveredAfter }: { trace: AnalyzedTrace; coveredAfter: boolean },
-  cursor: { run?: OpenRun; coveredBefore: boolean },
-) {
-  if (!cursor.run) return
-  trace.runs.push({
-    ...cursor.run,
-    coveredBefore: cursor.coveredBefore,
-    coveredAfter,
-  })
-  cursor.coveredBefore = cursor.run.covered
-  cursor.run = undefined
-}
+import { type OpenRun, closeRun } from "./close-run"
 
 /** Splits each clock trace into spans with continuous reference-plane copper beneath it and spans over a gap or no plane. */
 export class ReferencePlaneContinuitySolver extends ClockNetStageSolver {

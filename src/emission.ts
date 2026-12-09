@@ -1,5 +1,5 @@
 import limitProfiles from "./limits.json"
-import type { EmiNetReport, Harmonic, ClockSource, StandardId } from "./types"
+import type { ClockSource, EmiNetReport, Harmonic, StandardId } from "./types"
 
 export const SPEED_OF_LIGHT = 299_792_458
 const nominalAntennaImpedanceOhms = 150
@@ -44,17 +44,6 @@ export function microstrip({
       ? 60 * Math.log(8 / u + u / 4)
       : (120 * Math.PI) / (u + 1.393 + 0.667 * Math.log(u + 1.444))
   return { ohms: v / Math.sqrt(effectivePermittivity), effectivePermittivity }
-}
-
-/** Guided λ/20 length at a frequency, in mm. */
-export function guidedLengthLimitMm({
-  frequencyHz,
-  effectivePermittivity,
-}: { frequencyHz: number; effectivePermittivity: number }) {
-  return (
-    (SPEED_OF_LIGHT * 1000) /
-    (frequencyHz * Math.sqrt(effectivePermittivity) * 20)
-  )
 }
 
 /** Peak odd-harmonic amplitude of a 50% duty trapezoid with peak-to-peak swing `swing` (Paul, Introduction to EMC). */

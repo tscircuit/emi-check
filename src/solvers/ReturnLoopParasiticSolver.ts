@@ -1,4 +1,5 @@
-import { addLoopArea, returnExcursion, type VectorArea } from "../return-path"
+import { type VectorArea, addLoopArea } from "../add-loop-area"
+import { returnExcursion } from "../return-path"
 import { ClockNetStageSolver } from "./ClockNetStageSolver"
 import type { AnalyzedClockNet } from "./EmiAnalysisState"
 

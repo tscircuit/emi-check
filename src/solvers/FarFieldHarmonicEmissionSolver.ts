@@ -1,4 +1,5 @@
-import { guidedLengthLimitMm, spectrum } from "../emission"
+import { spectrum } from "../emission"
+import { guidedLengthLimitMm } from "../guided-length-limit-mm"
 import { ClockNetStageSolver } from "./ClockNetStageSolver"
 import type { AnalyzedClockNet } from "./EmiAnalysisState"
 

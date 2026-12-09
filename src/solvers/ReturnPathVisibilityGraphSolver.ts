@@ -1,4 +1,5 @@
-import { expandReturnPathSearch, type ReturnPathSearch } from "../return-solver"
+import { expandReturnPathSearch } from "../return-path-search/expand-return-path-search"
+import type { ReturnPathSearch } from "../return-path-search/types"
 import type { ReturnRun } from "./EmiAnalysisState"
 import { EmiStageSolver } from "./EmiStageSolver"
 
