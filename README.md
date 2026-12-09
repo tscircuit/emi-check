@@ -2,7 +2,7 @@
 
 A Bun library and CLI that ranks potentially radiating clock nets in routed tscircuit Circuit JSON. It checks return paths and placement, estimates a harmonic spectrum, and reports per-net margins against selected FCC Part 15 and CISPR 32 limits. Use the estimates to rank layouts and check regressions. The model has no hardware calibration or established error range. Regulatory compliance requires measurements.
 
-https://github.com/user-attachments/assets/526f05db-18d0-4aec-88ac-88cf0bbed20f
+https://github.com/user-attachments/assets/3e11cab0-b1a5-46aa-9769-c30940b3e1e2
 
 A narrated walkthrough of the solver pipeline (3 min). The same 25 MHz clock route runs over solid ground, a bridged split and a full split, and all three boards step through the nine stages together. By the last step, the full split has lost about 20 dB of margin to the solid plane, and the bridge recovers 15 dB of it.
 
