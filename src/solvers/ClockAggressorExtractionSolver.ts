@@ -3,6 +3,8 @@ import type { ConnectedNet } from "../connectivity"
 import { traceGeometry } from "../geometry"
 import type { NetAnnotation } from "../types"
 import { EmiStageSolver } from "./EmiStageSolver"
+import type { GraphicsObject } from "graphics-debug"
+import { clockNetLines, stageColors } from "./visualize-board"
 
 /** Finds periodic clock aggressor nets and models each driver as a trapezoidal source. */
 export class ClockAggressorExtractionSolver extends EmiStageSolver {
@@ -94,5 +96,19 @@ export class ClockAggressorExtractionSolver extends EmiStageSolver {
       worstMargin: null,
       violations: [],
     })
+  }
+
+  override visualizeStage(): GraphicsObject {
+    return {
+      lines: clockNetLines(this.state.nets),
+      points: this.state.nets.flatMap((net) =>
+        net.connections.map(({ source, receiver }) => ({
+          ...source.point,
+          color: stageColors.clock,
+          label: `${net.name} ${net.sources.map(({ kind, frequencyHz }) => `${kind} ${frequencyHz / 1e6} MHz`).join(", ")}: ${source.label} → ${receiver.label}`,
+          layer: "clock",
+        })),
+      ),
+    }
   }
 }

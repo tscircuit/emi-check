@@ -2,6 +2,8 @@ import { type VectorArea, addLoopArea } from "../add-loop-area"
 import { returnExcursion } from "../return-path"
 import { ClockNetStageSolver } from "./ClockNetStageSolver"
 import type { AnalyzedClockNet } from "./EmiAnalysisState"
+import type { GraphicsObject } from "graphics-debug"
+import { stageColors } from "./visualize-board"
 
 /** Integrates the signal-return loop area vector and the detour inductance each return path adds. */
 export class ReturnLoopParasiticSolver extends ClockNetStageSolver {
@@ -61,6 +63,37 @@ export class ReturnLoopParasiticSolver extends ClockNetStageSolver {
       }
       net.loopAreaMm2 +=
         Math.hypot(vectorArea.x, vectorArea.y, vectorArea.z) + fallbackAreaMm2
+    }
+  }
+
+  override visualizeStage(): GraphicsObject {
+    const { nets } = this.state
+    const detours = nets.flatMap((net) =>
+      net.returnPaths
+        .filter(({ status }) => status !== "direct")
+        .map((path) => ({ net, path })),
+    )
+    return {
+      polygons: detours.flatMap(({ net, path }) =>
+        path.loopPolygon.length
+          ? [
+              {
+                points: path.loopPolygon,
+                fill: "rgba(220, 38, 38, 0.3)",
+                stroke: stageColors.uncovered,
+                label: `${net.name} ${path.status} loop ${path.projectedAreaMm2.toFixed(1)} mm², return +${path.detourLengthMm.toFixed(1)} mm`,
+                layer: "loop",
+              },
+            ]
+          : [],
+      ),
+      lines: detours.map(({ path }) => ({
+        points: path.points,
+        strokeColor: stageColors.returnPath,
+        strokeWidth: 0.3,
+        strokeDash: "0.6 0.4",
+        layer: "return",
+      })),
     }
   }
 }

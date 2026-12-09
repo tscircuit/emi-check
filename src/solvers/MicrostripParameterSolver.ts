@@ -3,6 +3,8 @@ import { distance } from "@tscircuit/math-utils"
 import { microstrip, SPEED_OF_LIGHT } from "../emission"
 import { ClockNetStageSolver } from "./ClockNetStageSolver"
 import type { AnalyzedClockNet } from "./EmiAnalysisState"
+import type { GraphicsObject } from "graphics-debug"
+import { stageColors, traceLines } from "./visualize-board"
 
 /** Computes quasi-static microstrip Z₀, effective permittivity and distributed capacitance along each clock route. */
 export class MicrostripParameterSolver extends ClockNetStageSolver {
@@ -37,5 +39,19 @@ export class MicrostripParameterSolver extends ClockNetStageSolver {
     net.effectivePermittivity = net.lengthMm
       ? (opticalLengthMm / net.lengthMm) ** 2
       : options.er
+  }
+
+  override visualizeStage(): GraphicsObject {
+    return {
+      lines: this.state.nets.flatMap((net) =>
+        net.traces.flatMap(({ geometry }) =>
+          traceLines(geometry, {
+            strokeColor: stageColors.clock,
+            label: `${net.name} Z₀ ${net.ohms?.toFixed(0)} Ω, εeff ${net.effectivePermittivity.toFixed(2)}`,
+            layer: "clock",
+          }),
+        ),
+      ),
+    }
   }
 }

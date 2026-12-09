@@ -4,6 +4,8 @@ import { readCopper } from "../copper"
 import { collectNetVias } from "../net-vias"
 import { ClockNetStageSolver } from "./ClockNetStageSolver"
 import type { AnalyzedClockNet } from "./EmiAnalysisState"
+import type { GraphicsObject } from "graphics-debug"
+import { clockNetLines, stageColors } from "./visualize-board"
 
 /** Extracts reference-net conductor polygons and barrels, then the return conductors each clock route relies on. */
 export class ReferenceConductorExtractionSolver extends ClockNetStageSolver {
@@ -66,6 +68,44 @@ export class ReferenceConductorExtractionSolver extends ClockNetStageSolver {
         name,
         copperHashes!.get(name),
       ]),
+    }
+  }
+
+  override visualizeStage(): GraphicsObject {
+    const copper = [...(this.state.copper ?? [])]
+    return {
+      polygons: copper.flatMap(([netName, { shapes }]) =>
+        shapes.flatMap(({ layer, rings }) =>
+          rings.map((points, ring) => ({
+            points,
+            fill: ring ? "white" : stageColors.copper,
+            stroke: stageColors.covered,
+            label: `${netName} ${layer}`,
+            layer: `reference-${layer}`,
+          })),
+        ),
+      ),
+      circles: [
+        ...copper.flatMap(([netName, { barrels }]) =>
+          barrels.map((barrel) => ({
+            center: barrel,
+            radius: (barrel.diameterMm ?? 0.6) / 2,
+            fill: stageColors.covered,
+            label: `${netName} barrel ${barrel.layers.join("/")}`,
+            layer: "reference-barrels",
+          })),
+        ),
+        ...this.state.nets.flatMap((net) =>
+          net.vias.map((via) => ({
+            center: via,
+            radius: (via.diameterMm ?? 0.6) / 2,
+            fill: stageColors.clock,
+            label: `${net.name} via ${via.layers.join("/")}`,
+            layer: "clock",
+          })),
+        ),
+      ],
+      lines: clockNetLines(this.state.nets, false),
     }
   }
 }

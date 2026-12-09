@@ -6,6 +6,8 @@ import { makeReturnSolver } from "../return-solver"
 import { ClockNetStageSolver } from "./ClockNetStageSolver"
 import type { AnalyzedClockNet, AnalyzedTrace } from "./EmiAnalysisState"
 import { type OpenRun, closeRun } from "./close-run"
+import type { GraphicsObject } from "graphics-debug"
+import { stageColors } from "./visualize-board"
 
 /** Splits each clock trace into spans with continuous reference-plane copper beneath it and spans over a gap or no plane. */
 export class ReferencePlaneContinuitySolver extends ClockNetStageSolver {
@@ -61,6 +63,22 @@ export class ReferencePlaneContinuitySolver extends ClockNetStageSolver {
         }
       }
       closeRun({ trace, coveredAfter: false }, cursor)
+    }
+  }
+
+  override visualizeStage(): GraphicsObject {
+    return {
+      lines: this.state.nets.flatMap((net) =>
+        net.traces.flatMap(({ geometry, runs }) =>
+          runs.map(({ points, covered, lengthMm }) => ({
+            points,
+            strokeWidth: (geometry.segments[0]?.width ?? 0.2) * 2,
+            strokeColor: covered ? stageColors.covered : stageColors.uncovered,
+            label: `${net.name} ${covered ? "over reference copper" : "no reference copper"} for ${lengthMm.toFixed(1)} mm`,
+            layer: covered ? "covered" : "uncovered",
+          })),
+        ),
+      ),
     }
   }
 }
