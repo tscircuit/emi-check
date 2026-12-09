@@ -150,8 +150,10 @@ function assembleEmiReport(state: EmiAnalysisState) {
   }
 }
 
-function stateParams(pipeline: RadiatedEmissionPipelineSolver) {
-  return [{ state: pipeline.state }] as [{ state: EmiAnalysisState }]
+function shareAnalysisState(
+  pipeline: RadiatedEmissionPipelineSolver,
+): [{ state: EmiAnalysisState }] {
+  return [{ state: pipeline.state }]
 }
 
 /** Estimates radiated emissions of routed clock nets and their margins against FCC Part 15 and CISPR 32 limits. */
@@ -165,48 +167,48 @@ export class RadiatedEmissionPipelineSolver extends BasePipelineSolver<{
     definePipelineStep(
       "netlistConnectivitySolver",
       NetlistConnectivitySolver,
-      stateParams,
+      shareAnalysisState,
     ),
     definePipelineStep(
       "clockAggressorExtractionSolver",
       ClockAggressorExtractionSolver,
-      stateParams,
+      shareAnalysisState,
     ),
     definePipelineStep(
       "referenceConductorExtractionSolver",
       ReferenceConductorExtractionSolver,
-      stateParams,
+      shareAnalysisState,
       { onSolved: (pipeline) => readCachedNetReports(pipeline.state) },
     ),
     definePipelineStep(
       "microstripParameterSolver",
       MicrostripParameterSolver,
-      stateParams,
+      shareAnalysisState,
     ),
     definePipelineStep(
       "referencePlaneContinuitySolver",
       ReferencePlaneContinuitySolver,
-      stateParams,
+      shareAnalysisState,
     ),
     definePipelineStep(
       "returnPathVisibilityGraphSolver",
       ReturnPathVisibilityGraphSolver,
-      stateParams,
+      shareAnalysisState,
     ),
     definePipelineStep(
       "returnLoopParasiticSolver",
       ReturnLoopParasiticSolver,
-      stateParams,
+      shareAnalysisState,
     ),
     definePipelineStep(
       "farFieldHarmonicEmissionSolver",
       FarFieldHarmonicEmissionSolver,
-      stateParams,
+      shareAnalysisState,
     ),
     definePipelineStep(
       "emcDesignRuleSolver",
       EmcDesignRuleSolver,
-      stateParams,
+      shareAnalysisState,
       { onSolved: (pipeline) => assembleEmiReport(pipeline.state) },
     ),
   ]

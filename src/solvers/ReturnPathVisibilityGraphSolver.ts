@@ -1,19 +1,13 @@
-import { BaseSolver } from "@tscircuit/solver-utils"
 import { expandReturnPathSearch, type ReturnPathSearch } from "../return-solver"
-import type { EmiAnalysisState, ReturnRun } from "./EmiAnalysisState"
+import type { ReturnRun } from "./EmiAnalysisState"
+import { EmiStageSolver } from "./EmiStageSolver"
 
-/** Finds each uncovered run's shortest return detour by A* over a multilayer visibility graph of reference copper, one vertex expansion per step. */
-export class ReturnPathVisibilityGraphSolver extends BaseSolver {
-  state: EmiAnalysisState
+/** Finds each uncovered run's shortest return detour by A* over a multilayer visibility graph of reference copper, advancing the open search by one vertex expansion per step. */
+export class ReturnPathVisibilityGraphSolver extends EmiStageSolver {
   pendingRuns: ReturnRun[] = []
+  runIndex = 0
   activeRun?: ReturnRun
   activeSearch?: ReturnPathSearch
-
-  constructor({ state }: { state: EmiAnalysisState }) {
-    super()
-    this.state = state
-    this.MAX_ITERATIONS = Infinity
-  }
 
   override _setup() {
     this.pendingRuns = this.state.nets.flatMap((net) =>
@@ -37,7 +31,7 @@ export class ReturnPathVisibilityGraphSolver extends BaseSolver {
       }
       return
     }
-    const run = this.pendingRuns.shift()
+    const run = this.pendingRuns[this.runIndex++]
     if (!run) {
       this.solved = true
       return
@@ -62,13 +56,5 @@ export class ReturnPathVisibilityGraphSolver extends BaseSolver {
     }
     this.activeRun = run
     this.activeSearch = search
-  }
-
-  override getConstructorParams() {
-    return [{ state: this.state }]
-  }
-
-  override getOutput() {
-    return this.state
   }
 }

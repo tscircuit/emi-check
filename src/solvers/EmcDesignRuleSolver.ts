@@ -38,9 +38,10 @@ function closestEdge(
     const point =
       endpoints[i] ??
       between({ a, b, fraction: (i - endpoints.length + 0.5) / sampleCount })
-    const distance = boundaryDistance(point, outline)
+    const edgeDistance = boundaryDistance(point, outline)
     const clearance =
-      (isPointInsidePolygon(point, outline) ? distance : -distance) - width / 2
+      (isPointInsidePolygon(point, outline) ? edgeDistance : -edgeDistance) -
+      width / 2
     if (
       clearance < threshold &&
       (!edge || clearance - threshold < edge.clearance - edge.threshold)

@@ -8,5 +8,8 @@ export function analyze(
 ): EmiReport {
   const solver = new RadiatedEmissionPipelineSolver({ circuitJson, config })
   solver.solve()
-  return solver.getOutput().report!
+  const { report } = solver.getOutput()
+  if (!report)
+    throw new Error(solver.error ?? "Radiated-emission analysis failed")
+  return report
 }

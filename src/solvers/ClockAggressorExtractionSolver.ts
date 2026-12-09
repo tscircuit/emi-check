@@ -1,22 +1,15 @@
-import { BaseSolver } from "@tscircuit/solver-utils"
 import { sourceModel } from "../clock-source"
 import type { ConnectedNet } from "../connectivity"
 import { traceGeometry } from "../geometry"
 import type { NetAnnotation } from "../types"
-import type { EmiAnalysisState } from "./EmiAnalysisState"
+import { EmiStageSolver } from "./EmiStageSolver"
 
 /** Finds periodic clock aggressor nets and models each driver as a trapezoidal source. */
-export class ClockAggressorExtractionSolver extends BaseSolver {
-  state: EmiAnalysisState
+export class ClockAggressorExtractionSolver extends EmiStageSolver {
   annotations = new Map<ConnectedNet, NetAnnotation>()
   netIndex = 0
 
-  constructor({ state }: { state: EmiAnalysisState }) {
-    super()
-    this.state = state
-  }
-
-  override _setup() {
+  matchAnnotations() {
     const connectivity = this.state.connectivity!
     for (const annotation of this.state.config.nets ?? []) {
       const matches = connectivity.annotatedNet(annotation)
@@ -35,6 +28,7 @@ export class ClockAggressorExtractionSolver extends BaseSolver {
   }
 
   override _step() {
+    if (this.netIndex === 0) this.matchAnnotations()
     const { connectivity, options } = this.state
     const net = connectivity!.all[this.netIndex++]
     if (!net) {
@@ -100,13 +94,5 @@ export class ClockAggressorExtractionSolver extends BaseSolver {
       worstMargin: null,
       violations: [],
     })
-  }
-
-  override getConstructorParams() {
-    return [{ state: this.state }]
-  }
-
-  override getOutput() {
-    return this.state
   }
 }

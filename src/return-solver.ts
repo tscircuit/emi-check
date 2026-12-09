@@ -21,7 +21,7 @@ interface SolverContext {
   graph?: ReturnType<typeof buildGraph>
 }
 
-export interface ReturnSearch {
+interface ReturnSearch {
   layer: LayerRef
   start: Point
   end: Point
@@ -97,7 +97,6 @@ function spatialLength(
 
 export interface ReturnPathSearch {
   ctx: SolverContext
-  start: ReturnPoint
   end: ReturnPoint
   points: ReturnPoint[]
   nodeCount: number
@@ -121,7 +120,6 @@ function beginReturnPathSearch(
   const ends = copperAnchors({ point: b, limit: searchMm }, shapes)
   const search: ReturnPathSearch = {
     ctx,
-    start: a,
     end: b,
     points: [],
     nodeCount: 0,
