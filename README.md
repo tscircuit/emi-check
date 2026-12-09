@@ -2,9 +2,9 @@
 
 A Bun library and CLI that ranks potentially radiating clock nets in routed tscircuit Circuit JSON. It checks return paths and placement, estimates a harmonic spectrum, and reports per-net margins against selected FCC Part 15 and CISPR 32 limits. Use the estimates to rank layouts and check regressions. The model has no hardware calibration or established error range. Regulatory compliance requires measurements.
 
-[![Solver walkthrough: the same 25 MHz clock route over a solid ground plane, a bridged split and a full split](https://gist.githubusercontent.com/0hmX/828fa0413cc19775335220b4c9567ee8/raw/9785b3234bd31264c6b3b42f7de4f387357eea5d/emi-solver-walkthrough.jpg)](https://gist.github.com/0hmX/828fa0413cc19775335220b4c9567ee8)
+https://github.com/user-attachments/assets/526f05db-18d0-4aec-88ac-88cf0bbed20f
 
-**[Watch the narrated solver walkthrough (3 min)](https://gist.github.com/0hmX/828fa0413cc19775335220b4c9567ee8).** The same 25 MHz clock route runs over solid ground, a bridged split and a full split. All three boards step through the pipeline together. The frame above is the last step: the full split loses about 20 dB of margin to the solid plane, and the bridge recovers 15 dB of it.
+A narrated walkthrough of the solver pipeline (3 min). The same 25 MHz clock route runs over solid ground, a bridged split and a full split, and all three boards step through the nine stages together. By the last step, the full split has lost about 20 dB of margin to the solid plane, and the bridge recovers 15 dB of it.
 
 ## Run it
 
