@@ -11,6 +11,8 @@ import type {
 } from "./EmiAnalysisState"
 import { type EdgeClearance, closestEdge } from "./closest-edge"
 import { runMidpoint } from "./run-midpoint"
+import type { GraphicsObject } from "graphics-debug"
+import { clockNetLines, stageColors } from "./visualize-board"
 
 /** Evaluates EMC layout rules: reference continuity, board-edge clearance, electrical length, layer-change stitching and crystal placement. */
 export class EmcDesignRuleSolver extends ClockNetStageSolver {
@@ -144,6 +146,24 @@ export class EmcDesignRuleSolver extends ClockNetStageSolver {
             ? `No ${from.netName} stitching via spans the reference layers within ${options.stitchingViaMm} mm`
             : "No modeled connection between the reference planes for this layer change",
         })
+    }
+  }
+
+  override visualizeStage(): GraphicsObject {
+    return {
+      lines: clockNetLines(this.state.nets, false),
+      points: this.state.nets.flatMap((net) =>
+        net.violations.map(({ rule, message, location, severity }) => ({
+          x: location.x,
+          y: location.y,
+          color:
+            severity === "critical" || rule === "plane-gap"
+              ? stageColors.uncovered
+              : "#d97706",
+          label: `${net.name} ${rule}: ${message}`,
+          layer: rule,
+        })),
+      ),
     }
   }
 }

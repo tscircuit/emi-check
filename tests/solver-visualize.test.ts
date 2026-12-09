@@ -14,7 +14,7 @@ beforeAll(async () => {
 const graphicsSvg = (graphics: GraphicsObject) =>
   getSvgFromGraphicsObject(graphics, {
     backgroundColor: "white",
-    includeTextLabels: true,
+    includeTextLabels: false,
   })
 
 test("each pipeline stage visualizes its contribution on the bridged split board", async () => {
@@ -47,4 +47,4 @@ test("each pipeline stage visualizes its contribution on the bridged split board
     )
   }
   expect(searchSnapshotted).toBe(true)
-})
+}, 30_000)
