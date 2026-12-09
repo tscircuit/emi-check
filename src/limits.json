@@ -1,0 +1,28 @@
+[
+  {
+    "id": "fcc-b",
+    "label": "FCC B",
+    "distanceM": 3,
+    "unit": "uv/m",
+    "bands": [[30, 88, 100], [88, 216, 150], [216, 960, 200], [960, null, 500]]
+  },
+  {
+    "id": "fcc-a",
+    "label": "FCC A",
+    "distanceM": 10,
+    "unit": "uv/m",
+    "bands": [[30, 88, 90], [88, 216, 150], [216, 960, 210], [960, null, 300]]
+  },
+  {
+    "id": "cispr-b",
+    "label": "CISPR B",
+    "distanceM": 10,
+    "bands": [[30, 230, 30], [230, 1000, 37]]
+  },
+  {
+    "id": "cispr-a",
+    "label": "CISPR A",
+    "distanceM": 10,
+    "bands": [[30, 230, 40], [230, 1000, 47]]
+  }
+]

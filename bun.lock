@@ -4,13 +4,16 @@
   "workspaces": {
     "": {
       "name": "emi-check",
+      "dependencies": {
+        "@tscircuit/circuit-json-util": "^0.0.137",
+        "circuit-json": "^0.0.567",
+        "transformation-matrix": "^2.16.1",
+      },
       "devDependencies": {
         "@biomejs/biome": "^1.9.4",
-        "@tscircuit/circuit-json-util": "^0.0.137",
         "@types/bun": "^1.4.5",
         "@types/react": "^19.3.3",
         "bun-match-svg": "^0.0.17",
-        "circuit-json": "^0.0.567",
         "circuit-to-svg": "0.0.475",
         "react": "19.3.1",
         "tscircuit": "^0.0.3315",

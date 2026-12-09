@@ -1,0 +1,450 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="864" viewBox="0 0 920 864" role="img">
+<title>Radiated EMI board and spectrum</title>
+<rect x="0" y="0" width="920" height="864" fill="#fff"/>
+<g fill="#18273b" font-family="system-ui, sans-serif" font-size="13">
+<text x="32" y="33" font-size="21" font-weight="700">Board view</text>
+<text x="32" y="54" fill="#58697c">PCB top view · Blue copper pours · Dashed returns and shaded loops</text>
+<rect x="32" y="67" width="856" height="250" rx="8" fill="#f5f8fc" stroke="#dce4ed"/>
+<path d="M 90,300.533 L 830,300.533 L 830,83.467 L 90,83.467 Z" fill="#e8edf2" stroke="#697d90" stroke-width="1.4"/>
+<path d="M 828.027,298.56 L 91.973,298.56 L 91.973,85.44 L 828.027,85.44 Z" fill="#b9dbe3" fill-opacity=".74" fill-rule="evenodd"/>
+<rect x="764.88" y="179.667" width="21.707" height="24.667" rx="2" fill="#fafcfe" stroke="#9cacbb"/>
+<text x="775.733" y="175.667" fill="#58697c" text-anchor="middle" font-size="10">U1</text>
+<rect x="161.04" y="179.667" width="5.92" height="24.667" rx="2" fill="#fafcfe" stroke="#9cacbb"/>
+<text x="164" y="175.667" fill="#58697c" text-anchor="middle" font-size="10">X1</text>
+<rect x="136.571" y="164.176" width="15.392" height="6.315" rx="2" fill="#fafcfe" stroke="#9cacbb"/>
+<text x="144.267" y="160.176" fill="#58697c" text-anchor="middle" font-size="10">C1</text>
+<rect x="136.571" y="213.509" width="15.392" height="6.315" rx="2" fill="#fafcfe" stroke="#9cacbb"/>
+<text x="144.267" y="209.509" fill="#58697c" text-anchor="middle" font-size="10">C2</text>
+<rect x="353.637" y="218.443" width="15.392" height="6.315" rx="2" fill="#fafcfe" stroke="#9cacbb"/>
+<text x="361.333" y="214.443" fill="#58697c" text-anchor="middle" font-size="10">R1</text>
+<rect x="137.735" y="190.5" width="3" height="3" rx="2" fill="#fafcfe" stroke="#9cacbb"/>
+<text x="139.235" y="186.5" fill="#58697c" text-anchor="middle" font-size="10"></text>
+<rect x="772.26" y="190.5" width="3" height="3" rx="2" fill="#fafcfe" stroke="#9cacbb"/>
+<text x="773.76" y="186.5" fill="#58697c" text-anchor="middle" font-size="10"></text>
+<line x1="164" y1="182.133" x2="164" y2="103.2" stroke="#087d57" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="164" y1="103.2" x2="767.84" y2="103.2" stroke="#087d57" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="767.84" y1="103.2" x2="767.84" y2="182.133" stroke="#087d57" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="164" y1="201.867" x2="164" y2="211.733" stroke="#087d57" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="164" y1="211.733" x2="767.84" y2="211.733" stroke="#087d57" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="767.84" y1="211.733" x2="767.84" y2="201.867" stroke="#087d57" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="139.235" y1="167.333" x2="139.235" y2="216.667" stroke="#9aabb8" stroke-width="1.48" stroke-linecap="round"/>
+<line x1="139.235" y1="167.333" x2="163.901" y2="192" stroke="#9aabb8" stroke-width="1.48" stroke-linecap="round"/>
+<line x1="163.901" y1="192" x2="783.627" y2="192" stroke="#9aabb8" stroke-width="1.48" stroke-linecap="round"/>
+<line x1="164" y1="201.867" x2="149.299" y2="216.568" stroke="#087d57" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="149.299" y1="216.568" x2="149.299" y2="216.667" stroke="#087d57" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="164" y1="182.133" x2="149.299" y2="167.432" stroke="#087d57" stroke-width="2.6" stroke-linecap="round"/>
+<line x1="149.299" y1="167.432" x2="149.299" y2="167.333" stroke="#087d57" stroke-width="2.6" stroke-linecap="round"/>
+<polyline points="164,182.133 164,103.2 767.84,103.2 767.84,182.133" fill="none" stroke="#fff" stroke-width="1.3" stroke-dasharray="4 3"><title>XIN · Direct return</title></polyline>
+<polyline points="164,182.133 149.299,167.432 149.299,167.333" fill="none" stroke="#fff" stroke-width="1.3" stroke-dasharray="4 3"><title>XIN · Direct return</title></polyline>
+<polyline points="164,201.867 164,211.733 767.84,211.733 767.84,201.867" fill="none" stroke="#fff" stroke-width="1.3" stroke-dasharray="4 3"><title>XOUT · Direct return</title></polyline>
+<polyline points="164,201.867 149.299,216.568 149.299,216.667" fill="none" stroke="#fff" stroke-width="1.3" stroke-dasharray="4 3"><title>XOUT · Direct return</title></polyline>
+<g><title>Board edge · Trace-to-edge clearance 1.95 mm is below 4.80 mm</title>
+        <circle cx="164" cy="103.2" r="5" fill="#fff" stroke="#42246c" stroke-width="2"/>
+        <circle cx="164" cy="103.2" r="1.7" fill="#42246c"/></g>
+<g><title>Guided λ/20 · Trace length 77.20 mm exceeds guided λ/20 (54.95 mm) at the rise-time knee</title>
+        <circle cx="314.96" cy="103.2" r="5" fill="#fff" stroke="#42246c" stroke-width="2"/>
+        <circle cx="314.96" cy="103.2" r="1.7" fill="#42246c"/></g>
+<g><title>Clock separation · X1.pin1 to U1.XIN is 61.20 mm apart (limit 10 mm)</title>
+        <circle cx="164" cy="182.133" r="5" fill="#fff" stroke="#42246c" stroke-width="2"/>
+        <circle cx="164" cy="182.133" r="1.7" fill="#42246c"/></g>
+<g><title>Guided λ/20 · Trace length 63.20 mm exceeds guided λ/20 (54.95 mm) at the rise-time knee</title>
+        <circle cx="314.96" cy="211.733" r="5" fill="#fff" stroke="#42246c" stroke-width="2"/>
+        <circle cx="314.96" cy="211.733" r="1.7" fill="#42246c"/></g>
+<g><title>Clock separation · X1.pin2 to U1.XOUT is 61.20 mm apart (limit 10 mm)</title>
+        <circle cx="164" cy="201.867" r="5" fill="#fff" stroke="#42246c" stroke-width="2"/>
+        <circle cx="164" cy="201.867" r="1.7" fill="#42246c"/></g>
+<line x1="32" y1="340" x2="50" y2="340" stroke="#087d57" stroke-width="3"/>
+<text x="57" y="344" >≥ 25 dB</text>
+<line x1="162" y1="340" x2="180" y2="340" stroke="#ba6504" stroke-width="3"/>
+<text x="187" y="344" >0 to &lt; 25 dB</text>
+<line x1="292" y1="340" x2="310" y2="340" stroke="#c73727" stroke-width="3"/>
+<text x="317" y="344" >&lt; 0 dB</text>
+<line x1="422" y1="340" x2="440" y2="340" stroke="#7b8794" stroke-width="3"/>
+<text x="447" y="344" >Unscored</text>
+<circle cx="568" cy="340" r="4" fill="#fff" stroke="#42246c" stroke-width="2"/>
+<text x="582" y="344" >5 rule findings</text>
+<text x="32" y="369" fill="#58697c" font-size="12">Board edge ×1  ·  Guided λ/20 ×2  ·  Clock separation ×2</text>
+<g transform="translate(0,386)"><text x="32" y="33" font-size="21" font-weight="700">Spectrum · XIN</text>
+<text x="32" y="56" fill="#58697c">Tightest margin +46.1 dB · 225 MHz · CISPR-B</text>
+<text x="78" y="85" fill="#58697c">Field strength (dBµV/m)</text>
+<rect x="78" y="96" width="804" height="269" fill="#f5f8fc" stroke="#dce4ed"/>
+<line x1="78" y1="365" x2="882" y2="365" stroke="#dce4ed"/>
+<text x="69" y="369" text-anchor="end" fill="#58697c" font-size="11">-40</text>
+<line x1="78" y1="340.545" x2="882" y2="340.545" stroke="#dce4ed"/>
+<text x="69" y="344.545" text-anchor="end" fill="#58697c" font-size="11">-30</text>
+<line x1="78" y1="316.091" x2="882" y2="316.091" stroke="#dce4ed"/>
+<text x="69" y="320.091" text-anchor="end" fill="#58697c" font-size="11">-20</text>
+<line x1="78" y1="291.636" x2="882" y2="291.636" stroke="#dce4ed"/>
+<text x="69" y="295.636" text-anchor="end" fill="#58697c" font-size="11">-10</text>
+<line x1="78" y1="267.182" x2="882" y2="267.182" stroke="#dce4ed"/>
+<text x="69" y="271.182" text-anchor="end" fill="#58697c" font-size="11">0</text>
+<line x1="78" y1="242.727" x2="882" y2="242.727" stroke="#dce4ed"/>
+<text x="69" y="246.727" text-anchor="end" fill="#58697c" font-size="11">10</text>
+<line x1="78" y1="218.273" x2="882" y2="218.273" stroke="#dce4ed"/>
+<text x="69" y="222.273" text-anchor="end" fill="#58697c" font-size="11">20</text>
+<line x1="78" y1="193.818" x2="882" y2="193.818" stroke="#dce4ed"/>
+<text x="69" y="197.818" text-anchor="end" fill="#58697c" font-size="11">30</text>
+<line x1="78" y1="169.364" x2="882" y2="169.364" stroke="#dce4ed"/>
+<text x="69" y="173.364" text-anchor="end" fill="#58697c" font-size="11">40</text>
+<line x1="78" y1="144.909" x2="882" y2="144.909" stroke="#dce4ed"/>
+<text x="69" y="148.909" text-anchor="end" fill="#58697c" font-size="11">50</text>
+<line x1="78" y1="120.455" x2="882" y2="120.455" stroke="#dce4ed"/>
+<text x="69" y="124.455" text-anchor="end" fill="#58697c" font-size="11">60</text>
+<line x1="78" y1="96" x2="882" y2="96" stroke="#dce4ed"/>
+<text x="69" y="100" text-anchor="end" fill="#58697c" font-size="11">70</text>
+<line x1="78" y1="96" x2="78" y2="365" stroke="#dce4ed"/>
+<text x="78" y="382" text-anchor="middle" fill="#58697c" font-size="11">25</text>
+<line x1="194.609" y1="96" x2="194.609" y2="365" stroke="#dce4ed"/>
+<text x="194.609" y="382" text-anchor="middle" fill="#58697c" font-size="11">50</text>
+<line x1="311.219" y1="96" x2="311.219" y2="365" stroke="#dce4ed"/>
+<text x="311.219" y="382" text-anchor="middle" fill="#58697c" font-size="11">100</text>
+<line x1="427.828" y1="96" x2="427.828" y2="365" stroke="#dce4ed"/>
+<text x="427.828" y="382" text-anchor="middle" fill="#58697c" font-size="11">200</text>
+<line x1="581.977" y1="96" x2="581.977" y2="365" stroke="#dce4ed"/>
+<text x="581.977" y="382" text-anchor="middle" fill="#58697c" font-size="11">500</text>
+<line x1="698.586" y1="96" x2="698.586" y2="365" stroke="#dce4ed"/>
+<text x="698.586" y="382" text-anchor="middle" fill="#58697c" font-size="11">1000</text>
+<line x1="815.196" y1="96" x2="815.196" y2="365" stroke="#dce4ed"/>
+<text x="815.196" y="382" text-anchor="middle" fill="#58697c" font-size="11">2000</text>
+<line x1="882" y1="96" x2="882" y2="365" stroke="#dce4ed"/>
+<text x="882" y="382" text-anchor="middle" fill="#58697c" font-size="11">2975</text>
+<g><title>25 MHz · -10.5 dBµV/m at 3 m</title>
+        <line x1="78" y1="292.745" x2="78" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="78" cy="292.745" r="2.4" fill="#066b8b"/></g>
+<g><title>25 MHz · -20.9 dBµV/m at 10 m</title>
+        <line x1="78" y1="318.318" x2="78" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="78" cy="318.318" r="2.4" fill="#158359"/></g>
+<g><title>75 MHz · -21.7 dBµV/m at 3 m</title>
+        <line x1="262.821" y1="320.219" x2="262.821" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="262.821" cy="320.219" r="2.4" fill="#066b8b"/></g>
+<g><title>75 MHz · -32.1 dBµV/m at 10 m</title>
+        <line x1="262.821" y1="345.792" x2="262.821" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="262.821" cy="345.792" r="2.4" fill="#158359"/></g>
+<g><title>125 MHz · -13.5 dBµV/m at 3 m</title>
+        <line x1="348.758" y1="300.108" x2="348.758" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="348.758" cy="300.108" r="2.4" fill="#066b8b"/></g>
+<g><title>125 MHz · -23.9 dBµV/m at 10 m</title>
+        <line x1="348.758" y1="325.682" x2="348.758" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="348.758" cy="325.682" r="2.4" fill="#158359"/></g>
+<g><title>175 MHz · -8.6 dBµV/m at 3 m</title>
+        <line x1="405.364" y1="288.275" x2="405.364" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="405.364" cy="288.275" r="2.4" fill="#066b8b"/></g>
+<g><title>175 MHz · -19.1 dBµV/m at 10 m</title>
+        <line x1="405.364" y1="313.849" x2="405.364" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="405.364" cy="313.849" r="2.4" fill="#158359"/></g>
+<g><title>225 MHz · -5.7 dBµV/m at 3 m</title>
+        <line x1="447.643" y1="281.041" x2="447.643" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="447.643" cy="281.041" r="2.4" fill="#066b8b"/></g>
+<g><title>225 MHz · -16.1 dBµV/m at 10 m</title>
+        <line x1="447.643" y1="306.614" x2="447.643" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="447.643" cy="306.614" r="2.4" fill="#158359"/></g>
+<g><title>275 MHz · -4.1 dBµV/m at 3 m</title>
+        <line x1="481.402" y1="277.132" x2="481.402" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="481.402" cy="277.132" r="2.4" fill="#066b8b"/></g>
+<g><title>275 MHz · -14.5 dBµV/m at 10 m</title>
+        <line x1="481.402" y1="302.705" x2="481.402" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="481.402" cy="302.705" r="2.4" fill="#158359"/></g>
+<g><title>325 MHz · -6.5 dBµV/m at 3 m</title>
+        <line x1="509.506" y1="283.054" x2="509.506" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="509.506" cy="283.054" r="2.4" fill="#066b8b"/></g>
+<g><title>325 MHz · -16.9 dBµV/m at 10 m</title>
+        <line x1="509.506" y1="308.628" x2="509.506" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="509.506" cy="308.628" r="2.4" fill="#158359"/></g>
+<g><title>375 MHz · -10.3 dBµV/m at 3 m</title>
+        <line x1="533.58" y1="292.411" x2="533.58" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="533.58" cy="292.411" r="2.4" fill="#066b8b"/></g>
+<g><title>375 MHz · -20.8 dBµV/m at 10 m</title>
+        <line x1="533.58" y1="317.984" x2="533.58" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="533.58" cy="317.984" r="2.4" fill="#158359"/></g>
+<g><title>425 MHz · -15.7 dBµV/m at 3 m</title>
+        <line x1="554.636" y1="305.497" x2="554.636" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="554.636" cy="305.497" r="2.4" fill="#066b8b"/></g>
+<g><title>425 MHz · -26.1 dBµV/m at 10 m</title>
+        <line x1="554.636" y1="331.071" x2="554.636" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="554.636" cy="331.071" r="2.4" fill="#158359"/></g>
+<g><title>475 MHz · -26.2 dBµV/m at 3 m</title>
+        <line x1="573.348" y1="331.26" x2="573.348" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="573.348" cy="331.26" r="2.4" fill="#066b8b"/></g>
+<g><title>475 MHz · -36.7 dBµV/m at 10 m</title>
+        <line x1="573.348" y1="356.833" x2="573.348" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="573.348" cy="356.833" r="2.4" fill="#158359"/></g>
+<g><title>525 MHz · -27.3 dBµV/m at 3 m</title>
+        <line x1="590.185" y1="333.989" x2="590.185" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="590.185" cy="333.989" r="2.4" fill="#066b8b"/></g>
+<g><title>525 MHz · -37.8 dBµV/m at 10 m</title>
+        <line x1="590.185" y1="359.562" x2="590.185" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="590.185" cy="359.562" r="2.4" fill="#158359"/></g>
+<g><title>575 MHz · -19.0 dBµV/m at 3 m</title>
+        <line x1="605.489" y1="313.557" x2="605.489" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="605.489" cy="313.557" r="2.4" fill="#066b8b"/></g>
+<g><title>575 MHz · -29.4 dBµV/m at 10 m</title>
+        <line x1="605.489" y1="339.131" x2="605.489" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="605.489" cy="339.131" r="2.4" fill="#158359"/></g>
+<g><title>625 MHz · -15.8 dBµV/m at 3 m</title>
+        <line x1="619.517" y1="305.916" x2="619.517" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="619.517" cy="305.916" r="2.4" fill="#066b8b"/></g>
+<g><title>625 MHz · -26.3 dBµV/m at 10 m</title>
+        <line x1="619.517" y1="331.49" x2="619.517" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="619.517" cy="331.49" r="2.4" fill="#158359"/></g>
+<g><title>675 MHz · -14.5 dBµV/m at 3 m</title>
+        <line x1="632.464" y1="302.641" x2="632.464" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="632.464" cy="302.641" r="2.4" fill="#066b8b"/></g>
+<g><title>675 MHz · -25.0 dBµV/m at 10 m</title>
+        <line x1="632.464" y1="328.214" x2="632.464" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="632.464" cy="328.214" r="2.4" fill="#158359"/></g>
+<g><title>725 MHz · -14.2 dBµV/m at 3 m</title>
+        <line x1="644.486" y1="301.971" x2="644.486" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="644.486" cy="301.971" r="2.4" fill="#066b8b"/></g>
+<g><title>725 MHz · -24.7 dBµV/m at 10 m</title>
+        <line x1="644.486" y1="327.544" x2="644.486" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="644.486" cy="327.544" r="2.4" fill="#158359"/></g>
+<g><title>775 MHz · -14.8 dBµV/m at 3 m</title>
+        <line x1="655.705" y1="303.387" x2="655.705" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="655.705" cy="303.387" r="2.4" fill="#066b8b"/></g>
+<g><title>775 MHz · -25.3 dBµV/m at 10 m</title>
+        <line x1="655.705" y1="328.961" x2="655.705" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="655.705" cy="328.961" r="2.4" fill="#158359"/></g>
+<g><title>825 MHz · -16.2 dBµV/m at 3 m</title>
+        <line x1="666.223" y1="306.903" x2="666.223" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="666.223" cy="306.903" r="2.4" fill="#066b8b"/></g>
+<g><title>825 MHz · -26.7 dBµV/m at 10 m</title>
+        <line x1="666.223" y1="332.477" x2="666.223" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="666.223" cy="332.477" r="2.4" fill="#158359"/></g>
+<g><title>875 MHz · -18.8 dBµV/m at 3 m</title>
+        <line x1="676.122" y1="313.063" x2="676.122" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="676.122" cy="313.063" r="2.4" fill="#066b8b"/></g>
+<g><title>875 MHz · -29.2 dBµV/m at 10 m</title>
+        <line x1="676.122" y1="338.637" x2="676.122" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="676.122" cy="338.637" r="2.4" fill="#158359"/></g>
+<g><title>925 MHz · -23.1 dBµV/m at 3 m</title>
+        <line x1="685.471" y1="323.656" x2="685.471" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="685.471" cy="323.656" r="2.4" fill="#066b8b"/></g>
+<g><title>925 MHz · -33.6 dBµV/m at 10 m</title>
+        <line x1="685.471" y1="349.229" x2="685.471" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="685.471" cy="349.229" r="2.4" fill="#158359"/></g>
+<g><title>975 MHz · -32.8 dBµV/m at 3 m</title>
+        <line x1="694.327" y1="347.405" x2="694.327" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="694.327" cy="347.405" r="2.4" fill="#066b8b"/></g>
+<g><title>1025 MHz · -33.2 dBµV/m at 3 m</title>
+        <line x1="702.74" y1="348.467" x2="702.74" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="702.74" cy="348.467" r="2.4" fill="#066b8b"/></g>
+<g><title>1075 MHz · -24.4 dBµV/m at 3 m</title>
+        <line x1="710.753" y1="326.848" x2="710.753" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="710.753" cy="326.848" r="2.4" fill="#066b8b"/></g>
+<g><title>1075 MHz · -34.9 dBµV/m at 10 m</title>
+        <line x1="710.753" y1="352.421" x2="710.753" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="710.753" cy="352.421" r="2.4" fill="#158359"/></g>
+<g><title>1125 MHz · -20.9 dBµV/m at 3 m</title>
+        <line x1="718.401" y1="318.402" x2="718.401" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="718.401" cy="318.402" r="2.4" fill="#066b8b"/></g>
+<g><title>1125 MHz · -31.4 dBµV/m at 10 m</title>
+        <line x1="718.401" y1="343.975" x2="718.401" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="718.401" cy="343.975" r="2.4" fill="#158359"/></g>
+<g><title>1175 MHz · -19.3 dBµV/m at 3 m</title>
+        <line x1="725.717" y1="314.415" x2="725.717" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="725.717" cy="314.415" r="2.4" fill="#066b8b"/></g>
+<g><title>1175 MHz · -29.8 dBµV/m at 10 m</title>
+        <line x1="725.717" y1="339.988" x2="725.717" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="725.717" cy="339.988" r="2.4" fill="#158359"/></g>
+<g><title>1225 MHz · -18.8 dBµV/m at 3 m</title>
+        <line x1="732.727" y1="313.112" x2="732.727" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="732.727" cy="313.112" r="2.4" fill="#066b8b"/></g>
+<g><title>1225 MHz · -29.2 dBµV/m at 10 m</title>
+        <line x1="732.727" y1="338.685" x2="732.727" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="732.727" cy="338.685" r="2.4" fill="#158359"/></g>
+<g><title>1275 MHz · -19.1 dBµV/m at 3 m</title>
+        <line x1="739.458" y1="313.962" x2="739.458" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="739.458" cy="313.962" r="2.4" fill="#066b8b"/></g>
+<g><title>1275 MHz · -29.6 dBµV/m at 10 m</title>
+        <line x1="739.458" y1="339.535" x2="739.458" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="739.458" cy="339.535" r="2.4" fill="#158359"/></g>
+<g><title>1325 MHz · -20.4 dBµV/m at 3 m</title>
+        <line x1="745.929" y1="316.967" x2="745.929" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="745.929" cy="316.967" r="2.4" fill="#066b8b"/></g>
+<g><title>1325 MHz · -30.8 dBµV/m at 10 m</title>
+        <line x1="745.929" y1="342.54" x2="745.929" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="745.929" cy="342.54" r="2.4" fill="#158359"/></g>
+<g><title>1375 MHz · -22.7 dBµV/m at 3 m</title>
+        <line x1="752.16" y1="322.664" x2="752.16" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="752.16" cy="322.664" r="2.4" fill="#066b8b"/></g>
+<g><title>1375 MHz · -33.1 dBµV/m at 10 m</title>
+        <line x1="752.16" y1="348.238" x2="752.16" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="752.16" cy="348.238" r="2.4" fill="#158359"/></g>
+<g><title>1425 MHz · -26.8 dBµV/m at 3 m</title>
+        <line x1="758.169" y1="332.835" x2="758.169" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="758.169" cy="332.835" r="2.4" fill="#066b8b"/></g>
+<g><title>1425 MHz · -37.3 dBµV/m at 10 m</title>
+        <line x1="758.169" y1="358.408" x2="758.169" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="758.169" cy="358.408" r="2.4" fill="#158359"/></g>
+<g><title>1475 MHz · -36.4 dBµV/m at 3 m</title>
+        <line x1="763.971" y1="356.198" x2="763.971" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="763.971" cy="356.198" r="2.4" fill="#066b8b"/></g>
+<g><title>1525 MHz · -36.7 dBµV/m at 3 m</title>
+        <line x1="769.579" y1="356.906" x2="769.579" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="769.579" cy="356.906" r="2.4" fill="#066b8b"/></g>
+<g><title>1575 MHz · -27.7 dBµV/m at 3 m</title>
+        <line x1="775.007" y1="334.961" x2="775.007" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="775.007" cy="334.961" r="2.4" fill="#066b8b"/></g>
+<g><title>1575 MHz · -38.2 dBµV/m at 10 m</title>
+        <line x1="775.007" y1="360.534" x2="775.007" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="775.007" cy="360.534" r="2.4" fill="#158359"/></g>
+<g><title>1625 MHz · -24.1 dBµV/m at 3 m</title>
+        <line x1="780.264" y1="326.212" x2="780.264" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="780.264" cy="326.212" r="2.4" fill="#066b8b"/></g>
+<g><title>1625 MHz · -34.6 dBµV/m at 10 m</title>
+        <line x1="780.264" y1="351.786" x2="780.264" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="780.264" cy="351.786" r="2.4" fill="#158359"/></g>
+<g><title>1675 MHz · -22.4 dBµV/m at 3 m</title>
+        <line x1="785.363" y1="321.946" x2="785.363" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="785.363" cy="321.946" r="2.4" fill="#066b8b"/></g>
+<g><title>1675 MHz · -32.9 dBµV/m at 10 m</title>
+        <line x1="785.363" y1="347.519" x2="785.363" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="785.363" cy="347.519" r="2.4" fill="#158359"/></g>
+<g><title>1725 MHz · -21.8 dBµV/m at 3 m</title>
+        <line x1="790.311" y1="320.382" x2="790.311" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="790.311" cy="320.382" r="2.4" fill="#066b8b"/></g>
+<g><title>1725 MHz · -32.2 dBµV/m at 10 m</title>
+        <line x1="790.311" y1="345.956" x2="790.311" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="790.311" cy="345.956" r="2.4" fill="#158359"/></g>
+<g><title>1775 MHz · -22.0 dBµV/m at 3 m</title>
+        <line x1="795.118" y1="320.989" x2="795.118" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="795.118" cy="320.989" r="2.4" fill="#066b8b"/></g>
+<g><title>1775 MHz · -32.5 dBµV/m at 10 m</title>
+        <line x1="795.118" y1="346.563" x2="795.118" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="795.118" cy="346.563" r="2.4" fill="#158359"/></g>
+<g><title>1825 MHz · -23.1 dBµV/m at 3 m</title>
+        <line x1="799.791" y1="323.768" x2="799.791" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="799.791" cy="323.768" r="2.4" fill="#066b8b"/></g>
+<g><title>1825 MHz · -33.6 dBµV/m at 10 m</title>
+        <line x1="799.791" y1="349.341" x2="799.791" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="799.791" cy="349.341" r="2.4" fill="#158359"/></g>
+<g><title>1875 MHz · -25.4 dBµV/m at 3 m</title>
+        <line x1="804.338" y1="329.252" x2="804.338" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="804.338" cy="329.252" r="2.4" fill="#066b8b"/></g>
+<g><title>1875 MHz · -35.8 dBµV/m at 10 m</title>
+        <line x1="804.338" y1="354.826" x2="804.338" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="804.338" cy="354.826" r="2.4" fill="#158359"/></g>
+<g><title>1925 MHz · -29.5 dBµV/m at 3 m</title>
+        <line x1="808.766" y1="339.223" x2="808.766" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="808.766" cy="339.223" r="2.4" fill="#066b8b"/></g>
+<g><title>1925 MHz · -39.9 dBµV/m at 10 m</title>
+        <line x1="808.766" y1="364.796" x2="808.766" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="808.766" cy="364.796" r="2.4" fill="#158359"/></g>
+<g><title>1975 MHz · -38.9 dBµV/m at 3 m</title>
+        <line x1="813.08" y1="362.399" x2="813.08" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="813.08" cy="362.399" r="2.4" fill="#066b8b"/></g>
+<g><title>2025 MHz · -39.2 dBµV/m at 3 m</title>
+        <line x1="817.286" y1="362.93" x2="817.286" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="817.286" cy="362.93" r="2.4" fill="#066b8b"/></g>
+<g><title>2075 MHz · -30.1 dBµV/m at 3 m</title>
+        <line x1="821.389" y1="340.817" x2="821.389" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="821.389" cy="340.817" r="2.4" fill="#066b8b"/></g>
+<g><title>2125 MHz · -26.5 dBµV/m at 3 m</title>
+        <line x1="825.395" y1="331.911" x2="825.395" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="825.395" cy="331.911" r="2.4" fill="#066b8b"/></g>
+<g><title>2125 MHz · -36.9 dBµV/m at 10 m</title>
+        <line x1="825.395" y1="357.484" x2="825.395" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="825.395" cy="357.484" r="2.4" fill="#158359"/></g>
+<g><title>2175 MHz · -24.7 dBµV/m at 3 m</title>
+        <line x1="829.307" y1="327.494" x2="829.307" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="829.307" cy="327.494" r="2.4" fill="#066b8b"/></g>
+<g><title>2175 MHz · -35.1 dBµV/m at 10 m</title>
+        <line x1="829.307" y1="353.068" x2="829.307" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="829.307" cy="353.068" r="2.4" fill="#158359"/></g>
+<g><title>2225 MHz · -24.0 dBµV/m at 3 m</title>
+        <line x1="833.131" y1="325.789" x2="833.131" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="833.131" cy="325.789" r="2.4" fill="#066b8b"/></g>
+<g><title>2225 MHz · -34.4 dBµV/m at 10 m</title>
+        <line x1="833.131" y1="351.362" x2="833.131" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="833.131" cy="351.362" r="2.4" fill="#158359"/></g>
+<g><title>2275 MHz · -24.2 dBµV/m at 3 m</title>
+        <line x1="836.869" y1="326.261" x2="836.869" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="836.869" cy="326.261" r="2.4" fill="#066b8b"/></g>
+<g><title>2275 MHz · -34.6 dBµV/m at 10 m</title>
+        <line x1="836.869" y1="351.834" x2="836.869" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="836.869" cy="351.834" r="2.4" fill="#158359"/></g>
+<g><title>2325 MHz · -25.2 dBµV/m at 3 m</title>
+        <line x1="840.527" y1="328.911" x2="840.527" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="840.527" cy="328.911" r="2.4" fill="#066b8b"/></g>
+<g><title>2325 MHz · -35.7 dBµV/m at 10 m</title>
+        <line x1="840.527" y1="354.484" x2="840.527" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="840.527" cy="354.484" r="2.4" fill="#158359"/></g>
+<g><title>2375 MHz · -27.4 dBµV/m at 3 m</title>
+        <line x1="844.106" y1="334.273" x2="844.106" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="844.106" cy="334.273" r="2.4" fill="#066b8b"/></g>
+<g><title>2375 MHz · -37.9 dBµV/m at 10 m</title>
+        <line x1="844.106" y1="359.847" x2="844.106" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="844.106" cy="359.847" r="2.4" fill="#158359"/></g>
+<g><title>2425 MHz · -31.5 dBµV/m at 3 m</title>
+        <line x1="847.611" y1="344.128" x2="847.611" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="847.611" cy="344.128" r="2.4" fill="#066b8b"/></g>
+<g><title>2575 MHz · -32.0 dBµV/m at 3 m</title>
+        <line x1="857.708" y1="345.402" x2="857.708" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="857.708" cy="345.402" r="2.4" fill="#066b8b"/></g>
+<g><title>2625 MHz · -28.3 dBµV/m at 3 m</title>
+        <line x1="860.944" y1="336.399" x2="860.944" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="860.944" cy="336.399" r="2.4" fill="#066b8b"/></g>
+<g><title>2625 MHz · -38.8 dBµV/m at 10 m</title>
+        <line x1="860.944" y1="361.972" x2="860.944" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="860.944" cy="361.972" r="2.4" fill="#158359"/></g>
+<g><title>2675 MHz · -26.5 dBµV/m at 3 m</title>
+        <line x1="864.118" y1="331.889" x2="864.118" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="864.118" cy="331.889" r="2.4" fill="#066b8b"/></g>
+<g><title>2675 MHz · -36.9 dBµV/m at 10 m</title>
+        <line x1="864.118" y1="357.463" x2="864.118" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="864.118" cy="357.463" r="2.4" fill="#158359"/></g>
+<g><title>2725 MHz · -25.7 dBµV/m at 3 m</title>
+        <line x1="867.233" y1="330.095" x2="867.233" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="867.233" cy="330.095" r="2.4" fill="#066b8b"/></g>
+<g><title>2725 MHz · -36.2 dBµV/m at 10 m</title>
+        <line x1="867.233" y1="355.668" x2="867.233" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="867.233" cy="355.668" r="2.4" fill="#158359"/></g>
+<g><title>2775 MHz · -25.9 dBµV/m at 3 m</title>
+        <line x1="870.292" y1="330.481" x2="870.292" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="870.292" cy="330.481" r="2.4" fill="#066b8b"/></g>
+<g><title>2775 MHz · -36.3 dBµV/m at 10 m</title>
+        <line x1="870.292" y1="356.054" x2="870.292" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="870.292" cy="356.054" r="2.4" fill="#158359"/></g>
+<g><title>2825 MHz · -26.9 dBµV/m at 3 m</title>
+        <line x1="873.296" y1="333.048" x2="873.296" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="873.296" cy="333.048" r="2.4" fill="#066b8b"/></g>
+<g><title>2825 MHz · -37.4 dBµV/m at 10 m</title>
+        <line x1="873.296" y1="358.622" x2="873.296" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="873.296" cy="358.622" r="2.4" fill="#158359"/></g>
+<g><title>2875 MHz · -29.1 dBµV/m at 3 m</title>
+        <line x1="876.248" y1="338.331" x2="876.248" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="876.248" cy="338.331" r="2.4" fill="#066b8b"/></g>
+<g><title>2875 MHz · -39.6 dBµV/m at 10 m</title>
+        <line x1="876.248" y1="363.905" x2="876.248" y2="365" stroke="#158359" stroke-opacity=".37"/>
+        <circle cx="876.248" cy="363.905" r="2.4" fill="#158359"/></g>
+<g><title>2925 MHz · -33.1 dBµV/m at 3 m</title>
+        <line x1="879.149" y1="348.11" x2="879.149" y2="365" stroke="#066b8b" stroke-opacity=".37"/>
+        <circle cx="879.149" cy="348.11" r="2.4" fill="#066b8b"/></g>
+<line x1="108.672" y1="169.364" x2="289.713" y2="169.364" stroke="#a64024" stroke-width="1.8" stroke-dasharray="5 3"/>
+<line x1="289.713" y1="160.751" x2="440.775" y2="160.751" stroke="#a64024" stroke-width="1.8" stroke-dasharray="5 3"/>
+<line x1="440.775" y1="154.641" x2="691.719" y2="154.641" stroke="#a64024" stroke-width="1.8" stroke-dasharray="5 3"/>
+<line x1="691.719" y1="135.178" x2="882" y2="135.178" stroke="#a64024" stroke-width="1.8" stroke-dasharray="5 3"/>
+<line x1="338" y1="428" x2="354" y2="428" stroke="#a64024" stroke-width="1.8" stroke-dasharray="5 3"/>
+<text x="360" y="432" >FCC B · 3 m</text>
+<line x1="108.672" y1="171.602" x2="289.713" y2="171.602" stroke="#ce7e20" stroke-width="1.8" stroke-dasharray="5 3"/>
+<line x1="289.713" y1="160.751" x2="440.775" y2="160.751" stroke="#ce7e20" stroke-width="1.8" stroke-dasharray="5 3"/>
+<line x1="440.775" y1="153.604" x2="691.719" y2="153.604" stroke="#ce7e20" stroke-width="1.8" stroke-dasharray="5 3"/>
+<line x1="691.719" y1="146.028" x2="882" y2="146.028" stroke="#ce7e20" stroke-width="1.8" stroke-dasharray="5 3"/>
+<line x1="468" y1="428" x2="484" y2="428" stroke="#ce7e20" stroke-width="1.8" stroke-dasharray="5 3"/>
+<text x="490" y="432" >FCC A · 10 m</text>
+<line x1="108.672" y1="193.818" x2="451.34" y2="193.818" stroke="#643f97" stroke-width="1.8" stroke-dasharray="5 3"/>
+<line x1="451.34" y1="176.7" x2="698.586" y2="176.7" stroke="#643f97" stroke-width="1.8" stroke-dasharray="5 3"/>
+<line x1="598" y1="428" x2="614" y2="428" stroke="#643f97" stroke-width="1.8" stroke-dasharray="5 3"/>
+<text x="620" y="432" >CISPR B · 10 m</text>
+<line x1="108.672" y1="169.364" x2="451.34" y2="169.364" stroke="#a167b4" stroke-width="1.8" stroke-dasharray="5 3"/>
+<line x1="451.34" y1="152.245" x2="698.586" y2="152.245" stroke="#a167b4" stroke-width="1.8" stroke-dasharray="5 3"/>
+<line x1="728" y1="428" x2="744" y2="428" stroke="#a167b4" stroke-width="1.8" stroke-dasharray="5 3"/>
+<text x="750" y="432" >CISPR A · 10 m</text>
+<circle cx="83" cy="428" r="3" fill="#066b8b"/>
+<text x="93" y="432" >Estimate · 3 m</text>
+<circle cx="213" cy="428" r="3" fill="#158359"/>
+<text x="223" y="432" >Estimate · 10 m</text>
+<text x="480" y="401" text-anchor="middle">Frequency (MHz, log scale)</text>
+<text x="78" y="459" fill="#58697c" font-size="11">Analytic estimate for ranking · Low-level points may fall below the chart</text></g>
+</g>
+</svg>

@@ -1,0 +1,41 @@
+{
+  "commonMode": {
+    "case": "Paul twin lead",
+    "source": "Clayton R. Paul, IEEE EMC Society Experiments Manual, Common-Mode Currents and Radiated Emissions of Cables, pp. 50–53, §§3.2–3.4 and eq. 4a.",
+    "url": "https://www.emcs.org/wp-content/uploads/assets/documents/ExperimentsManual.pdf#page=51",
+    "clockHz": 4000000,
+    "frequencyHz": 100000000,
+    "distanceM": 3,
+    "cableM": 0.4572,
+    "totalProbeCurrentDbua": 17,
+    "measuredDbuvM": 30.25,
+    "notes": "300-ohm terminated twin lead and receive antenna 1 m above ground. Reported field and mid-cable clamp reading. Eq. 4a uses per-conductor Ic equal to half the clamp reading, yielding the author's 36.6 dBuV/m prediction. Passing the total clamp current directly to the same function gives the sensitivity to current convention, 6.02 dB higher."
+  },
+  "differential": {
+    "case": "ECSS FPGA to ADC",
+    "source": "ECSS-E-HB-20-07A (2012), §6.1.2.3, pp. 121–122, figs. 6-3 through 6-5.",
+    "url": "https://ecss.nl/wp-content/uploads/handbooks/ecss-e-hb/ECSS-E-HB-20-07A5September2012.pdf#page=121",
+    "clockHz": 872000,
+    "frequencyHz": 1415000000,
+    "lengthMm": 35,
+    "referenceHeightMm": 0.5,
+    "distanceM": 1,
+    "estimatedCurrentDbua": 41,
+    "measuredDbuvM": 11,
+    "readingUncertaintyDb": 2,
+    "notes": "Approximate red spectral line nearest 1.415 GHz in Fig. 6-4. The 41 dBuA harmonic current is the handbook estimate using the source voltage envelope and 6 pF load, not a probe reading. Use physical area l*h with emi-check's 2.632e-14 coefficient. The handbook uses image area l*2h and half that coefficient. Enclosure, polarization, distributed current and 35 mm length (~lambda/6) all affect this comparison."
+  },
+  "loopDelta": {
+    "case": "Montrose C15 minus C11",
+    "source": "Mark I. Montrose, Analysis on Loop Area Trace Radiated Emissions from Decoupling Capacitor Placement on Printed Circuit Boards (1999), Table 1 and Fig. 2, p. 425.",
+    "url": "https://montrosecompliance.com/wp-content/uploads/2025/02/Loop_Area_Decoupling.pdf#page=3",
+    "clockHz": 10000000,
+    "frequencyHz": 90000000,
+    "beforePerimeterIn": 2.5,
+    "afterPerimeterIn": 4.5,
+    "beforeMeasuredDbuv": 72,
+    "afterMeasuredDbuv": 74,
+    "readingUncertaintyDb": 2,
+    "notes": "74FCT244 and 3900 pF capacitor. Approximate same ~90 MHz peaks of the TEM-cell receiver traces in Fig. 2 (C15 marker ~89 MHz), 10 dB/div. Use only their difference. Table 1's microvolt/metre column is calculated. Use the author's circular-equivalent area method and hold harmonic current fixed; both current and distance cancel in the ratio. Actual loop current may change. No TEM-to-far-field conversion."
+  }
+}
