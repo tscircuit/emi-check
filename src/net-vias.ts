@@ -1,7 +1,8 @@
+import { distance } from "@tscircuit/math-utils"
 import type { LayerRef } from "circuit-json"
 import type { ConnectedNet } from "./connectivity"
 import type { ReferenceCopper, ReferenceNetName } from "./copper"
-import { distance, viaGeometry, type TraceGeometry } from "./geometry"
+import { viaGeometry, type TraceGeometry } from "./geometry"
 import type { resolveOptions } from "./options"
 
 export function collectNetVias(

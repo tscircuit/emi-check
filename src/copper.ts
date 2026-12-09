@@ -1,10 +1,10 @@
+import { distance } from "@tscircuit/math-utils"
 import type { CircuitJson, LayerRef, Point, SourceNet } from "circuit-json"
 import { canonicalJson } from "./cache"
 import { type ConnectedNet, type connect, isGround } from "./connectivity"
 import {
   between,
   bounds,
-  distance,
   pourRings,
   traceGeometry,
   viaGeometry,

@@ -1,25 +1,42 @@
 import type { LayerRef, Point } from "circuit-json"
-import { distance } from "./geometry"
+import { distance } from "@tscircuit/math-utils"
 import { signedArea, tolerance } from "./return-coverage"
 import type { ReturnSolver } from "./return-solver"
-import type { ReturnPath } from "./types"
+import type { ReturnPath, ReturnPoint } from "./types"
 
-export function traceIntervals({
-  solver,
-  layer,
-  a,
-  b,
-}: { solver?: ReturnSolver; layer: LayerRef; a: Point; b: Point }) {
-  const covered = solver?.coverage({ layer, a, b }) ?? []
-  const intervals: { end: number; covered: boolean }[] = []
-  let last = 0
-  for (const [start, end] of covered) {
-    if (start - last > tolerance) intervals.push({ end: start, covered: false })
-    intervals.push({ end, covered: true })
-    last = end
+export type VectorArea = { x: number; y: number; z: number }
+
+export function addLoopArea(
+  {
+    signal,
+    signalDepth,
+    path,
+    vectorArea,
+  }: {
+    signal: Point[]
+    signalDepth: number
+    path: ReturnPoint[]
+    vectorArea: VectorArea
+  },
+  depths: Map<LayerRef, number>,
+) {
+  const origin = signal[0]
+  const loop = [
+    ...signal.map((p) => ({ ...p, z: signalDepth })),
+    ...path
+      .toReversed()
+      .map(({ x, y, layer }) => ({ x, y, z: depths.get(layer)! })),
+  ].map(({ x, y, z }) => ({
+    x: x - origin.x,
+    y: y - origin.y,
+    z: z - signalDepth,
+  }))
+  for (const [i, a] of loop.entries()) {
+    const b = loop[(i + 1) % loop.length]
+    vectorArea.x += (a.y * b.z - a.z * b.y) / 2
+    vectorArea.y += (a.z * b.x - a.x * b.z) / 2
+    vectorArea.z += (a.x * b.y - a.y * b.x) / 2
   }
-  if (1 - last > tolerance) intervals.push({ end: 1, covered: false })
-  return intervals
 }
 
 function transverseWidth({
@@ -41,14 +58,14 @@ function transverseWidth({
 
 export function returnExcursion({
   signal,
-  layer,
+  path,
   solver,
   heightMm,
   searchMm,
   outline,
 }: {
   signal: Point[]
-  layer?: LayerRef
+  path: ReturnPoint[]
   solver?: ReturnSolver
   heightMm: number
   searchMm: number
@@ -59,8 +76,6 @@ export function returnExcursion({
 > & { inductanceH: number } {
   const start = signal[0],
     end = signal.at(-1)!
-  const path =
-    layer && solver ? solver.find({ layer, start, end, searchMm }) : []
   const signalLength = signal
     .slice(1)
     .reduce((sum, point, i) => sum + distance(signal[i], point), 0)

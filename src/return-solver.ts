@@ -1,6 +1,6 @@
+import { distance } from "@tscircuit/math-utils"
 import type { LayerRef, Point } from "circuit-json"
 import type { Copper, ReferenceCopper } from "./copper"
-import { distance } from "./geometry"
 import type { resolveOptions } from "./options"
 import {
   copperAnchors,
@@ -21,7 +21,7 @@ interface SolverContext {
   graph?: ReturnType<typeof buildGraph>
 }
 
-interface ReturnSearch {
+export interface ReturnSearch {
   layer: LayerRef
   start: Point
   end: Point
@@ -95,107 +95,122 @@ function spatialLength(
   )
 }
 
-function shortestPath(
-  {
-    start,
-    end,
-    starts,
-    ends,
-  }: {
-    start: ReturnPoint
-    end: ReturnPoint
-    starts: Point[]
-    ends: Point[]
-  },
-  ctx: SolverContext,
-): ReturnPoint[] {
-  if (
-    starts[0] === start &&
-    ends[0] === end &&
-    visible({ a: start, b: end }, ctx.byLayer)
-  )
-    return [start, end]
-  const { nodes, vertical, visibility } = (ctx.graph ??= buildGraph(
-    ctx.copper,
-    ctx.byLayer,
-  ))
-  const points = [
-    ...nodes,
-    ...[...starts, ...ends].map(({ x, y }) => ({ x, y, layer: start.layer })),
-  ]
-  const endIndex = nodes.length + starts.length
-  const costs = points.map(() => Infinity)
-  const previous = new Int32Array(points.length).fill(-1)
-  const pending = new Map<number, number>()
-  for (const [i, point] of starts.entries()) {
-    const index = nodes.length + i
-    costs[index] = distance(start, point)
-    pending.set(index, costs[index] + distance(point, end))
-  }
-  let bestEnd = -1
-  let bestCost = Infinity
-  while (pending.size) {
-    let current = -1
-    let best = Infinity
-    for (const [index, score] of pending) {
-      if (score < best) {
-        best = score
-        current = index
-      }
-    }
-    if (best >= bestCost) break
-    pending.delete(current)
-    const from = points[current]
-    if (current >= endIndex) {
-      bestEnd = current
-      bestCost = best
-      continue
-    }
-    for (const [index, to] of points.entries()) {
-      if (index === current || (index >= nodes.length && index < endIndex))
-        continue
-      const candidate =
-        costs[current] + spatialLength({ a: from, b: to }, ctx.depths)
-      if (candidate >= costs[index] - tolerance) continue
-      if (from.layer === to.layer) {
-        const low = Math.min(current, index),
-          high = Math.max(current, index)
-        if (high < nodes.length && !visibility.has(low))
-          visibility.set(low, new Map())
-        const cache = high < nodes.length ? visibility.get(low) : undefined
-        let connected = cache?.get(high)
-        if (connected === undefined) {
-          connected = visible({ a: from, b: to }, ctx.byLayer)
-          cache?.set(high, connected)
-        }
-        if (!connected) continue
-      } else if (!vertical.get(current)?.has(index)) continue
-      costs[index] = candidate
-      previous[index] = current
-      pending.set(
-        index,
-        candidate + spatialLength({ a: to, b: end }, ctx.depths),
-      )
-    }
-  }
-  const route: ReturnPoint[] = []
-  for (let next = bestEnd; next !== -1; next = previous[next])
-    route.push(points[next])
-  return route.reverse()
+export interface ReturnPathSearch {
+  ctx: SolverContext
+  start: ReturnPoint
+  end: ReturnPoint
+  points: ReturnPoint[]
+  nodeCount: number
+  endIndex: number
+  costs: number[]
+  previous: Int32Array
+  pending: Map<number, number>
+  bestEnd: number
+  bestCost: number
+  path?: ReturnPoint[]
 }
 
-function findReturnPath(
+function beginReturnPathSearch(
   { layer, start, end, searchMm }: ReturnSearch,
   ctx: SolverContext,
-) {
+): ReturnPathSearch {
   const shapes = ctx.byLayer.get(layer) ?? []
   const a = { ...start, layer },
     b = { ...end, layer }
   const starts = copperAnchors({ point: a, limit: searchMm }, shapes)
   const ends = copperAnchors({ point: b, limit: searchMm }, shapes)
-  return starts.length && ends.length
-    ? shortestPath({ start: a, end: b, starts, ends }, ctx)
-    : []
+  const search: ReturnPathSearch = {
+    ctx,
+    start: a,
+    end: b,
+    points: [],
+    nodeCount: 0,
+    endIndex: 0,
+    costs: [],
+    previous: new Int32Array(0),
+    pending: new Map(),
+    bestEnd: -1,
+    bestCost: Infinity,
+  }
+  if (!starts.length || !ends.length) {
+    search.path = []
+    return search
+  }
+  if (starts[0] === a && ends[0] === b && visible({ a, b }, ctx.byLayer)) {
+    search.path = [a, b]
+    return search
+  }
+  const { nodes } = (ctx.graph ??= buildGraph(ctx.copper, ctx.byLayer))
+  search.points = [
+    ...nodes,
+    ...[...starts, ...ends].map(({ x, y }) => ({ x, y, layer })),
+  ]
+  search.nodeCount = nodes.length
+  search.endIndex = nodes.length + starts.length
+  search.costs = search.points.map(() => Infinity)
+  search.previous = new Int32Array(search.points.length).fill(-1)
+  for (const [i, point] of starts.entries()) {
+    const index = nodes.length + i
+    search.costs[index] = distance(a, point)
+    search.pending.set(index, search.costs[index] + distance(point, b))
+  }
+  return search
+}
+
+function finishReturnPathSearch(search: ReturnPathSearch) {
+  const route: ReturnPoint[] = []
+  for (let next = search.bestEnd; next !== -1; next = search.previous[next])
+    route.push(search.points[next])
+  search.path = route.reverse()
+}
+
+/** Expands the lowest-cost open vertex of an A* search over the reference-copper visibility graph. */
+export function expandReturnPathSearch(search: ReturnPathSearch) {
+  if (search.path) return
+  const { ctx, points, nodeCount, endIndex, costs, previous, pending, end } =
+    search
+  let current = -1
+  let best = Infinity
+  for (const [index, score] of pending) {
+    if (score < best) {
+      best = score
+      current = index
+    }
+  }
+  if (!pending.size || best >= search.bestCost) {
+    finishReturnPathSearch(search)
+    return
+  }
+  pending.delete(current)
+  const from = points[current]
+  if (current >= endIndex) {
+    search.bestEnd = current
+    search.bestCost = best
+    return
+  }
+  const { vertical, visibility } = ctx.graph!
+  for (const [index, to] of points.entries()) {
+    if (index === current || (index >= nodeCount && index < endIndex)) continue
+    const candidate =
+      costs[current] + spatialLength({ a: from, b: to }, ctx.depths)
+    if (candidate >= costs[index] - tolerance) continue
+    if (from.layer === to.layer) {
+      const low = Math.min(current, index),
+        high = Math.max(current, index)
+      if (high < nodeCount && !visibility.has(low))
+        visibility.set(low, new Map())
+      const cache = high < nodeCount ? visibility.get(low) : undefined
+      let connected = cache?.get(high)
+      if (connected === undefined) {
+        connected = visible({ a: from, b: to }, ctx.byLayer)
+        cache?.set(high, connected)
+      }
+      if (!connected) continue
+    } else if (!vertical.get(current)?.has(index)) continue
+    costs[index] = candidate
+    previous[index] = current
+    pending.set(index, candidate + spatialLength({ a: to, b: end }, ctx.depths))
+  }
 }
 
 export function makeReturnSolver(
@@ -213,7 +228,12 @@ export function makeReturnSolver(
   return {
     coverage: ({ layer, a, b }: { layer: LayerRef; a: Point; b: Point }) =>
       coverage({ a, b }, byLayer.get(layer) ?? []),
-    find: (search: ReturnSearch) => findReturnPath(search, ctx),
+    begin: (search: ReturnSearch) => beginReturnPathSearch(search, ctx),
+    find: (search: ReturnSearch) => {
+      const pathSearch = beginReturnPathSearch(search, ctx)
+      while (!pathSearch.path) expandReturnPathSearch(pathSearch)
+      return pathSearch.path
+    },
     length: (a: ReturnPoint, b: ReturnPoint) => spatialLength({ a, b }, depths),
   }
 }
