@@ -2,6 +2,10 @@
 
 A Bun library and CLI that ranks potentially radiating clock nets in routed tscircuit Circuit JSON. It checks return paths and placement, estimates a harmonic spectrum, and reports per-net margins against selected FCC Part 15 and CISPR 32 limits. Use the estimates to rank layouts and check regressions. The model has no hardware calibration or established error range. Regulatory compliance requires measurements.
 
+[![Solver walkthrough: the same 25 MHz clock route over a solid ground plane, a bridged split and a full split](https://gist.githubusercontent.com/0hmX/828fa0413cc19775335220b4c9567ee8/raw/9785b3234bd31264c6b3b42f7de4f387357eea5d/emi-solver-walkthrough.jpg)](https://gist.github.com/0hmX/828fa0413cc19775335220b4c9567ee8)
+
+**[Watch the narrated solver walkthrough (3 min)](https://gist.github.com/0hmX/828fa0413cc19775335220b4c9567ee8).** The same 25 MHz clock route runs over solid ground, a bridged split and a full split. All three boards step through the pipeline together. The frame above is the last step: the full split loses about 20 dB of margin to the solid plane, and the bridge recovers 15 dB of it.
+
 ## Run it
 
 ```sh
@@ -24,6 +28,24 @@ await Bun.write("report.svg", renderSvg(circuit, report))
 ```
 
 `analyze` is synchronous and returns a typed `EmiReport`. It accepts one PCB at a time. For each analyzed net, `marginDb = limitDbuvM − emissionDbuvM` at the standard’s measurement distance. Negative margin means the estimate exceeds that line. The worst margin is the smallest over all scored harmonics and selected standards. Frequencies outside a standard’s table have no comparison. A modeled field of zero has a JSON `null` logarithmic value and margin.
+
+### Pipeline
+
+`analyze` runs `RadiatedEmissionPipelineSolver`, a `@tscircuit/solver-utils` pipeline of nine stages that share one analysis state. Construct it directly and call `step()` to inspect intermediate state, as the walkthrough video does.
+
+| Stage | What it does |
+| --- | --- |
+| `NetlistConnectivitySolver` | Groups source and PCB conductors into connected nets. |
+| `ClockAggressorExtractionSolver` | Finds crystal, oscillator and annotated clock nets and models each driver as a trapezoid source. |
+| `ReferenceConductorExtractionSolver` | Extracts reference-net copper, plated barrels and each clock net's vias. |
+| `MicrostripParameterSolver` | Computes Z₀, effective permittivity and trace capacitance along each route. |
+| `ReferencePlaneContinuitySolver` | Splits each trace into runs with and without reference copper beneath it. |
+| `ReturnPathVisibilityGraphSolver` | Finds each uncovered run's return detour with A*, one vertex expansion per step. |
+| `ReturnLoopParasiticSolver` | Integrates loop area and detour inductance. |
+| `FarFieldHarmonicEmissionSolver` | Estimates differential- and common-mode fields per harmonic and the limit margins. |
+| `EmcDesignRuleSolver` | Reports layout findings and assembles the `EmiReport`. |
+
+Separate experimental checks for crosstalk, differential pairs, cables, decoupling and plane cavities are available through `exploreBoard`. See [src/explore/README.md](src/explore/README.md).
 
 ### Configuration
 
