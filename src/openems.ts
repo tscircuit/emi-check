@@ -1,0 +1,146 @@
+import { mkdir, open } from "node:fs/promises"
+import { join, resolve } from "node:path"
+
+type Field = {
+  quantity: "E" | "H"
+  file: string
+  x: number[]
+  y: number[]
+  z: number[]
+  scale: number
+  components: number
+  frames: { f: number }[]
+}
+
+// run_sim.py writes [frequency][realX,imagX,...][z][y][x].
+export function fieldPeaks(field: Field, data: Int16Array) {
+  const { x, y, z, frames, scale } = field
+  const size = x.length * y.length * z.length
+  if (
+    !size ||
+    !frames.length ||
+    field.components !== 6 ||
+    data.length !== frames.length * 6 * size ||
+    !Number.isFinite(scale) ||
+    scale <= 0
+  )
+    throw new Error("Invalid frequency-domain field volume")
+  return frames.map(({ f }, frame) => {
+    let max = 0
+    let index = 0
+    for (let i = 0; i < size; i++) {
+      let power = 0
+      for (let c = 0; c < 6; c++) power += data[(frame * 6 + c) * size + i] ** 2
+      if (power > max) {
+        max = power
+        index = i
+      }
+    }
+    return {
+      frequencyHz: f,
+      peakMagnitude: Math.sqrt(max) * scale,
+      positionMm:
+        max === 0
+          ? null
+          : [
+              x[index % x.length],
+              y[Math.floor(index / x.length) % y.length],
+              z[Math.floor(index / (x.length * y.length))],
+            ],
+    }
+  })
+}
+
+export async function summarize(dir: string) {
+  const log = await Bun.file(join(dir, "solver.log")).text()
+  const results = await Bun.file(join(dir, "results.json")).json()
+  const fields: Field[] = results.fields["1"] ?? []
+  const peaks = await Promise.all(
+    ["E", "H"].map(async (quantity) => {
+      const field = fields.find((f) => f.quantity === quantity)
+      if (!field) throw new Error(`Missing ${quantity} volume in ${dir}`)
+      const bytes = await Bun.file(join(dir, field.file)).arrayBuffer()
+      return { quantity, samples: fieldPeaks(field, new Int16Array(bytes)) }
+    }),
+  )
+  const iterations = /Time for (\d+) iterations/.exec(log)?.[1]
+  const warnings = [
+    ...new Set(log.split("\n").filter((line) => /warning/i.test(line))),
+  ]
+  return {
+    ...(await Bun.file(join(dir, "plan.json")).json()),
+    seconds: results.runs[0].seconds,
+    iterations: iterations ? Number(iterations) : null,
+    hitStepLimit: /timesteps was reached before/i.test(log),
+    unusedPrimitives: log.match(/Unused primitive/g)?.length ?? 0,
+    solverWarnings: warnings,
+    peaks,
+  }
+}
+
+export async function simulateEmi(
+  board: string,
+  config: string,
+  mode: string,
+  output: string,
+  planOnly = false,
+) {
+  if (mode !== "local" && mode !== "full")
+    throw new Error("Choose local or full mode")
+  const root = process.env.OPENEMS_GUI
+  if (!root) throw new Error("Set OPENEMS_GUI to the openems-gui checkout")
+  const { sources, ...settings } = await Bun.file(config).json()
+  if (!Array.isArray(sources) || !sources.length)
+    throw new Error("Expected at least one source")
+  const out = resolve(output)
+  await mkdir(out, { recursive: true })
+  const jobs = []
+  for (const [i, source] of sources.entries()) {
+    if (mode === "local" && !source.region)
+      throw new Error("Local jobs require region bounds")
+    const dir = join(out, `source-${i + 1}`)
+    await mkdir(dir)
+    const spec = join(dir, "job.json")
+    const job = {
+      ...settings,
+      ...source,
+      region: mode === "full" ? null : source.region,
+    }
+    await Bun.write(spec, JSON.stringify(job, null, 2))
+    const planner = Bun.spawn(
+      [
+        process.execPath,
+        join(root, "scripts/plan-fields.ts"),
+        board,
+        spec,
+        dir,
+      ],
+      { stderr: "inherit", stdout: "inherit" },
+    )
+    if (await planner.exited) throw new Error(`Planning failed for ${dir}`)
+    let result = await Bun.file(join(dir, "plan.json")).json()
+    if (!planOnly) {
+      const log = join(dir, "solver.log")
+      console.error(`Solving ${dir} (${result.stats.cells} cells). See ${log}`)
+      const file = await open(log, "wx")
+      try {
+        const solver = Bun.spawn(
+          [
+            process.env.OPENEMS_PYTHON || "python3",
+            join(root, "engine/run_sim.py"),
+            dir,
+          ],
+          { stdout: file.fd, stderr: file.fd },
+        )
+        if (await solver.exited) throw new Error(`openEMS failed. See ${log}`)
+      } finally {
+        await file.close()
+      }
+      result = await summarize(dir)
+    }
+    jobs.push({ dir, job, ...result })
+  }
+  const report = { engine: "openEMS", mode, planOnly, jobs }
+  await Bun.write(join(out, "report.json"), JSON.stringify(report, null, 2))
+  return report
+}

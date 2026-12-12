@@ -1,0 +1,59 @@
+import { expect, test } from "bun:test"
+import { fieldPeaks, summarize } from "../src/openems"
+import { mkdtemp, rm } from "node:fs/promises"
+import { join } from "node:path"
+import { tmpdir } from "node:os"
+
+const field = {
+  quantity: "E" as const,
+  file: "E.bin",
+  components: 6,
+  x: [1, 2],
+  y: [3, 4],
+  z: [5, 6],
+  scale: 0.5,
+  frames: [{ f: 1e8 }, { f: 5e8 }],
+}
+const data = new Int16Array(96)
+data[5] = -3
+data[5 + 5 * 8] = 4
+data[48 + 2] = -10
+
+test("combines complex vector components and decodes x-fastest positions per frequency", () => {
+  expect(fieldPeaks(field, data)).toEqual([
+    { frequencyHz: 1e8, peakMagnitude: 2.5, positionMm: [2, 3, 6] },
+    { frequencyHz: 5e8, peakMagnitude: 5, positionMm: [1, 4, 5] },
+  ])
+  expect(() => fieldPeaks(field, data.slice(1))).toThrow("volume")
+})
+
+test("keeps solver limits visible and rejects incomplete E/H results", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "emi-fields-"))
+  try {
+    await Bun.write(join(dir, "plan.json"), "{}")
+    await Bun.write(
+      join(dir, "solver.log"),
+      "Warning: Unused primitive\nWarning: Unused primitive\nRunFDTD: Warning: Max. number of timesteps was reached before the end-criteria\nTime for 50000 iterations",
+    )
+    const fields = [field, { ...field, quantity: "H", file: "H.bin" }]
+    for (const f of fields)
+      await Bun.write(join(dir, f.file), new Uint8Array(data.buffer))
+    const write = () =>
+      Bun.write(
+        join(dir, "results.json"),
+        JSON.stringify({ fields: { 1: fields }, runs: [{ seconds: 123 }] }),
+      )
+    await write()
+    expect(await summarize(dir)).toMatchObject({
+      iterations: 50000,
+      hitStepLimit: true,
+      unusedPrimitives: 2,
+      seconds: 123,
+    })
+    fields.pop()
+    await write()
+    await expect(summarize(dir)).rejects.toThrow("Missing H")
+  } finally {
+    await rm(dir, { recursive: true })
+  }
+})

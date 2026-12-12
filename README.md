@@ -116,3 +116,19 @@ The table compares the same 79.32 mm XIN route across all four return-path snaps
 | [Slot](tests/__snapshots__/clock-board-return-slot.snap.svg) | 127.87 | 12.23 | 35.92 | +44.10 | +36.91 | 9.21 |
 
 The tests also exercise isolated ground islands, a cable with length alone, and the manual current override. The cache tests confirm two hits when an unrelated resistor moves, two misses when a distant return via moves, and one miss when only XIN’s rise time changes.
+
+## Experimental openEMS near-field simulations
+
+The separate Bun entry point runs real FDTD jobs. It requires the headless planner from [openems-gui PR 3](https://github.com/tscircuit/openems-gui/pull/3) and a Python environment containing openEMS, CSXCAD, NumPy and h5py. No desktop session is needed.
+
+```sh
+export OPENEMS_GUI=/path/to/openems-gui
+export OPENEMS_PYTHON=/path/to/openems-engine/bin/python3
+bun src/fields-cli.ts circuit.json examples/nema17.json estimate --mode full --plan-only
+bun src/fields-cli.ts circuit.json examples/nema17.json local-run --mode local
+bun src/fields-cli.ts circuit.json examples/nema17.json full-run --mode full
+```
+
+Use a fresh output directory per invocation. The example targets the routed [NEMA17 controller](https://tscircuit.com/tscircuit/nema17-motor-controller) and independently excites the DRV8825 VMA and VMB supply pads against the exposed ground pad. Each source is one sequential solve. Local mode clips every layer at its rectangle in board mm. Full mode retains the whole PCB for each excitation. Remove an entry from sources to run just one. The 50 Ω ports, coarse 0.3 mm grid and DC–6 GHz Gaussian pulse are exploratory choices. Review the layer stack, grid, excitation and loads for your board.
+
+Each job saves its inputs, mesh statistics, solver log, raw results and field volumes. The report records the largest complex vector magnitude and location anywhere in each volume at each requested frequency, including the feed. Values use the solver's raw excitation scaling. Inspect hitStepLimit, unusedPrimitives and solverWarnings before interpreting any peak. Refine the mesh and expand the region to check stability. Cuts leave conductors open, the substrate uses a bounding rectangle and the example omits motor, cable and switching models. Never sum local peaks or use them for regulatory margins.

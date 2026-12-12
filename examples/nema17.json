@@ -1,0 +1,19 @@
+{
+  "meshRes": 0.3,
+  "fStopGHz": 6,
+  "freqsGHz": [0.1, 0.5, 1],
+  "threads": 5,
+  "maxTimesteps": 220000,
+  "sources": [
+    {
+      "pads": ["DRIVER.VMA", "DRIVER.EP"],
+      "impedance": 50,
+      "region": { "minX": -1, "maxX": 12, "minY": -19, "maxY": -5 }
+    },
+    {
+      "pads": ["DRIVER.VMB", "DRIVER.EP"],
+      "impedance": 50,
+      "region": { "minX": -1, "maxX": 12, "minY": -17, "maxY": -3 }
+    }
+  ]
+}
