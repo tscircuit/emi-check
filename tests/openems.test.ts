@@ -76,14 +76,14 @@ test("keeps solver limits visible and rejects incomplete E/H results", async () 
 test.skipIf(!process.env.OPENEMS_GUI)(
   "plans independent local sources and selects a single full-board source from TSX",
   async () => {
-    const { makeClockBoard } = await import("./clock-board")
+    const { makeBoard } = await import("./board")
     const { simulateEmi } = await import("../src/openems")
     const dir = await mkdtemp(join(tmpdir(), "emi-plan-"))
     try {
       const board = join(dir, "board.json")
       const config = join(dir, "config.json")
-      await Bun.write(board, JSON.stringify(await makeClockBoard()))
-      const region = { minX: 22, maxX: 35, minY: -5, maxY: 5 }
+      await Bun.write(board, JSON.stringify(await makeBoard()))
+      const region = { minX: -6, maxX: 6, minY: -3, maxY: 3 }
       await Bun.write(
         config,
         JSON.stringify({

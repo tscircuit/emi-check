@@ -1,9 +1,8 @@
 import { parseArgs } from "node:util"
-import type { CircuitJson } from "circuit-json"
-import { analyze, renderSvg, type EmiConfig } from "./index"
+import { simulateEmi } from "./openems"
 
 const usage =
-  "Usage: bun run src/cli.ts <circuit.json> [--config cfg.json] [--out report.json] [--svg out.svg]"
+  "Usage: bun src/cli.ts board.json --config config.json --out output-dir [--mode full|auto|local] [--source 1] [--plan-only]"
 
 try {
   const { positionals, values } = parseArgs({
@@ -12,27 +11,33 @@ try {
     options: {
       config: { type: "string" },
       out: { type: "string" },
-      svg: { type: "string" },
+      source: { type: "string" },
+      mode: { type: "string", default: "full" },
+      "plan-only": { type: "boolean" },
       help: { type: "boolean", short: "h" },
     },
   })
-  if (values.help) {
-    console.log(usage)
-  } else {
-    if (positionals.length !== 1) throw new Error(usage)
-    const circuit: CircuitJson = await Bun.file(positionals[0]).json()
-    const config: EmiConfig = values.config
-      ? await Bun.file(values.config).json()
-      : {}
-    const report = analyze(circuit, config)
-    const json = JSON.stringify(report, null, 2) + "\n"
-    if (values.out) await Bun.write(values.out, json)
-    else process.stdout.write(json)
-    if (values.svg) await Bun.write(values.svg, renderSvg(circuit, report))
+  if (values.help) console.log(usage)
+  else {
+    const [board, config = values.config, output = values.out] = positionals
+    if (
+      !board ||
+      !config ||
+      !output ||
+      (positionals.length !== 1 &&
+        (positionals.length !== 3 || values.config || values.out))
+    )
+      throw new Error(usage)
+    await simulateEmi(board, config, values.mode, output, {
+      planOnly: values["plan-only"],
+      sourceNumber:
+        values.source === undefined ? undefined : Number(values.source),
+    })
+    console.log(
+      `Saved ${values["plan-only"] ? "mesh plan" : "openEMS results"} in ${output}/report.json`,
+    )
   }
 } catch (error) {
-  console.error(
-    "emi-check: " + (error instanceof Error ? error.message : String(error)),
-  )
+  console.error("emi-check:", error instanceof Error ? error.message : error)
   process.exitCode = 1
 }
