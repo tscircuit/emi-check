@@ -4,16 +4,18 @@ Simulate PCB near fields with openEMS. Full-board simulation is the default. Use
 
 ## Setup
 
-
 The CLI and the exported `simulateEmi(boardPath, configPath, mode, outputDirectory, options)` function run openEMS FDTD jobs. This requires the headless planner from [openems-gui PR 3](https://github.com/tscircuit/openems-gui/pull/3) and a Python environment containing openEMS, CSXCAD, NumPy and h5py. No desktop session is needed.
 
 ```sh
-export OPENEMS_GUI=/path/to/openems-gui
+bun install --frozen-lockfile
+git clone https://github.com/tscircuit/openems-gui.git ../openems-gui
+git -C ../openems-gui checkout ce67224
+export OPENEMS_GUI="$(cd ../openems-gui && pwd)"
 export OPENEMS_PYTHON=/path/to/openems-engine/bin/python3
-bun src/cli.ts circuit.json --config examples/nema17.json --out estimate --mode full --plan-only
-bun src/cli.ts circuit.json --config examples/nema17.json --out automatic --mode auto --plan-only
-bun src/cli.ts circuit.json --config examples/nema17.json --out local-run --mode local
-bun src/cli.ts circuit.json --config examples/nema17.json --out full-run --mode full
+bun src/cli.ts circuit.json --config examples/nema17.json --out runs/plan --mode full --plan-only
+bun src/cli.ts circuit.json --config examples/nema17.json --out runs/automatic --mode auto --plan-only
+bun src/cli.ts circuit.json --config examples/nema17.json --out runs/local --mode local
+bun src/cli.ts circuit.json --config examples/nema17.json --out runs/full --mode full
 ```
 
 Use a fresh output directory per invocation. The example targets the routed [NEMA17 controller](https://tscircuit.com/tscircuit/nema17-motor-controller) and independently excites the DRV8825 VMA and VMB supply pads against the exposed ground pad. Each source is one sequential solve. Local mode clips every layer at its rectangle in board mm. Full mode retains the whole PCB for each excitation. Use `--source 2` to run just VMB. The report is saved after each source so completed results survive a later failure. The 50 Ω ports, coarse 0.3 mm grid and DC–6 GHz Gaussian pulse are exploratory choices. Review the layer stack, grid, excitation and loads for your board.
@@ -21,6 +23,12 @@ Use a fresh output directory per invocation. The example targets the routed [NEM
 Auto mode ignores manual rectangles and selects a region for each configured pad pair. It takes the source components and nearby passives between their nets, adds a margin, then clips to the board. Configure `passiveRadiusMm` (default 5) and `paddingMm` (default 2) globally or per source. Inspect `selection` in the plan for included passives and possible trace cuts. Repeat with larger padding or full mode to check sensitivity. You still choose the excitation and impedance.
 
 Each job saves its inputs, mesh statistics, solver log, raw results and field volumes. The report records the largest complex vector magnitude and location anywhere in each volume at each requested frequency, including the feed. Values use the solver's raw excitation scaling. Inspect hitStepLimit, unusedPrimitives and solverWarnings before interpreting any peak. Refine the mesh and expand the region to check stability. Cuts leave conductors open, the substrate uses a bounding rectangle and the example omits motor, cable and switching models. Never sum local peaks or use them for regulatory margins.
+
+## Checking results
+
+The CLI exits with an error if the solver misses its decay target. A completed step-limited run retains its partial report for diagnosis. Non-finite energy, malformed port sweeps and missing field samples are errors. The report includes complex impedance and reflection magnitude at the closest available sweep bin to each field sample. Read the frequency reported for each bin. A reflection magnitude greater than one triggers a warning.
+
+With both environment variables set, run `bun test` to exercise the real solver on a small TSX board, including a deliberately shortened solve. Without an engine, numerical tests can still run and the integration test is skipped.
 
 ### NEMA17 pilot
 

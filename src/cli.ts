@@ -28,11 +28,26 @@ try {
         (positionals.length !== 3 || values.config || values.out))
     )
       throw new Error(usage)
-    await simulateEmi(board, config, values.mode, output, {
+    const report = await simulateEmi(board, config, values.mode, output, {
       planOnly: values["plan-only"],
       sourceNumber:
         values.source === undefined ? undefined : Number(values.source),
     })
+    for (const job of report.jobs) {
+      const source = job.job.pads.join(" → ")
+      console.log(
+        report.planOnly
+          ? `${source}: ${job.stats.cells} planned cells`
+          : `${source}: ${job.iterations} steps, ${job.finalDecayDb} dB final decay, ${job.seconds.toFixed(1)} s`,
+      )
+      for (const warning of [...job.warnings, ...(job.solverWarnings ?? [])])
+        console.warn(warning)
+      if (job.selection?.possibleCutNets.length)
+        console.warn(
+          "Possible trace cuts:",
+          job.selection.possibleCutNets.join(", "),
+        )
+    }
     console.log(
       `Saved ${values["plan-only"] ? "mesh plan" : "openEMS results"} in ${output}/report.json`,
     )

@@ -32,6 +32,13 @@ test("keeps solver limits visible and rejects incomplete E/H results", async () 
   try {
     await Bun.write(join(dir, "plan.json"), "{}")
     await Bun.write(
+      join(dir, "sim.json"),
+      JSON.stringify({
+        end_criteria_db: -40,
+        dumps: ["E", "H"].map((quantity) => ({ quantity, freqs: [1e8, 5e8] })),
+      }),
+    )
+    await Bun.write(
       join(dir, "solver.log"),
       "Warning: Unused primitive\nWarning: Unused primitive\nRunFDTD: Warning: Max. number of timesteps was reached before the end-criteria\nTime for 50000 iterations with 273240.00 cells",
     )
@@ -41,7 +48,13 @@ test("keeps solver limits visible and rejects incomplete E/H results", async () 
     const write = () =>
       Bun.write(
         join(dir, "results.json"),
-        JSON.stringify({ fields: { 1: fields }, runs: [{ seconds: 123 }] }),
+        JSON.stringify({
+          fields: { 1: fields },
+          runs: [{ seconds: 123 }],
+          freq: [1e8, 5e8],
+          s: { "1_1": { re: [0, 1.002], im: [0, 0] } },
+          zin: { 1: { re: [50, 100], im: [0, 0] } },
+        }),
       )
     await write()
     expect(await summarize(dir)).toMatchObject({
@@ -49,6 +62,8 @@ test("keeps solver limits visible and rejects incomplete E/H results", async () 
       solverCells: 273240,
       finalDecayDb: null,
       hitStepLimit: true,
+      reachedDecayTarget: false,
+      maxS11: 1.002,
       unusedPrimitives: 2,
       seconds: 123,
     })
@@ -64,7 +79,13 @@ test("keeps solver limits visible and rejects incomplete E/H results", async () 
       log,
       "RunFDTD: end-criteria of -40.00dB reached after 133988 timesteps (-40.08dB)",
     )
-    expect((await summarize(dir)).finalDecayDb).toBe(-40.08)
+    expect(await summarize(dir)).toMatchObject({
+      finalDecayDb: -40.08,
+      reachedDecayTarget: true,
+    })
+    fields[1] = { ...fields[1], frames: [{ f: 1e8 }] }
+    await write()
+    await expect(summarize(dir)).rejects.toThrow("frequencies")
     fields.pop()
     await write()
     await expect(summarize(dir)).rejects.toThrow("Missing H")
@@ -130,4 +151,69 @@ test.skipIf(!process.env.OPENEMS_GUI)(
       await rm(dir, { recursive: true })
     }
   },
+)
+
+test.skipIf(!process.env.OPENEMS_GUI || !process.env.OPENEMS_PYTHON)(
+  "the default CLI solves a full TSX board and rejects an incomplete solve",
+  async () => {
+    const { makeBoard } = await import("./board")
+    const dir = await mkdtemp(join(tmpdir(), "emi-engine-"))
+    try {
+      const board = join(dir, "board.json")
+      await Bun.write(board, JSON.stringify(await makeBoard()))
+      async function run(maxTimesteps: number) {
+        const output = join(dir, String(maxTimesteps))
+        const config = output + ".json"
+        await Bun.write(
+          config,
+          JSON.stringify({
+            meshRes: 0.4,
+            fStopGHz: 6,
+            freqsGHz: [0.1, 0.5, 1],
+            threads: 2,
+            maxTimesteps,
+            sources: [{ pads: ["C1.pin1", "C1.pin2"], impedance: 50 }],
+          }),
+        )
+        const proc = Bun.spawn(
+          [
+            process.execPath,
+            join(import.meta.dir, "../src/cli.ts"),
+            board,
+            "--config",
+            config,
+            "--out",
+            output,
+          ],
+          { stderr: "pipe" },
+        )
+        const message = await new Response(proc.stderr).text()
+        const code = await proc.exited
+        const report = await Bun.file(join(output, "report.json")).json()
+        return { code, message, report }
+      }
+      const solved = await run(50000)
+      expect(solved.code, solved.message).toBe(0)
+      expect(solved.report.mode).toBe("full")
+      const job = solved.report.jobs[0]
+      expect(job.reachedDecayTarget).toBe(true)
+      expect(job.job.region).toBeNull()
+      expect(job.peaks.map((p: { quantity: string }) => p.quantity)).toEqual([
+        "E",
+        "H",
+      ])
+      for (const field of job.peaks) {
+        expect(field.samples).toHaveLength(3)
+        for (const sample of field.samples)
+          expect(sample.peakMagnitude).toBeGreaterThan(0)
+      }
+      const partial = await run(1500)
+      expect(partial.code).toBe(1)
+      expect(partial.message).toContain("decay target")
+      expect(partial.report.jobs[0].hitStepLimit).toBe(true)
+    } finally {
+      await rm(dir, { recursive: true })
+    }
+  },
+  120000,
 )
