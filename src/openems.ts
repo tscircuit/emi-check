@@ -224,12 +224,36 @@ export async function simulateEmi(
         await file.close()
       }
       result = await summarize(dir)
+      if (job.verifyConnectivity) {
+        const audit = Bun.spawn(
+          [
+            process.execPath,
+            join(root, "scripts/check-returns.ts"),
+            board,
+            dir,
+          ],
+          {
+            stdout: "inherit",
+            stderr: "inherit",
+          },
+        )
+        const code = await audit.exited
+        result.connectivity = await Bun.file(
+          join(dir, "connectivity.json"),
+        ).json()
+        if (code && result.connectivity.passed)
+          throw new Error("Connectivity audit failed")
+      }
     }
     jobs.push({ dir, job, ...result })
     await Bun.write(
       join(out, "report.json"),
       JSON.stringify({ ...metadata, jobs }, null, 2),
     )
+    if (!planOnly && job.verifyConnectivity && !result.connectivity?.passed)
+      throw new Error(
+        `Open or bridged terminal nets. Review ${dir}/connectivity.json`,
+      )
     if (!planOnly && !result.reachedDecayTarget)
       throw new Error(
         `Solver did not reach the decay target. Partial results saved in ${dir}`,

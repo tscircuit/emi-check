@@ -39,7 +39,13 @@ async function read(dir: string) {
   const json = (name: string) => Bun.file(join(dir, name + ".json")).json()
   const { mesh, threads, dumps, lumped, max_timesteps, ...physics } =
     await json("sim")
-  const { meshRes, pads, snapPassives } = await json("job")
+  const { meshRes, pads, snapPassives, verifyConnectivity } = await json("job")
+  const audit = Bun.file(join(dir, "connectivity.json"))
+  if (
+    (verifyConnectivity || (await audit.exists())) &&
+    !(await audit.json()).passed
+  )
+    throw new Error("Open or bridged terminal nets")
   const { fields } = await json("results")
   const volumes = await Promise.all(
     ["E", "H"].map(async (q) => {

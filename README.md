@@ -4,21 +4,21 @@ Simulate PCB near fields with openEMS. Full-board simulation is the default. Use
 
 ## Setup
 
-The CLI and the exported `simulateEmi(boardPath, configPath, mode, outputDirectory, options)` function run openEMS FDTD jobs. This requires the headless planner from [openems-gui PR 4](https://github.com/tscircuit/openems-gui/pull/4) and a Python environment containing openEMS, CSXCAD, NumPy and h5py. No desktop session is needed.
+The CLI and the exported `simulateEmi(boardPath, configPath, mode, outputDirectory, options)` function run openEMS FDTD jobs. This requires the headless planner from [openems-gui PR 7](https://github.com/tscircuit/openems-gui/pull/7) and a Python environment containing openEMS, CSXCAD, NumPy and h5py. No desktop session is needed.
 
 ```sh
 bun install --frozen-lockfile
 git clone https://github.com/tscircuit/openems-gui.git ../openems-gui
-git -C ../openems-gui checkout 0f950f0
+git -C ../openems-gui checkout efeb3dc
 export OPENEMS_GUI="$(cd ../openems-gui && pwd)"
 export OPENEMS_PYTHON=/path/to/openems-engine/bin/python3
 bun src/cli.ts circuit.json --config examples/nema17.json --out runs/plan --mode full --plan-only
 bun src/cli.ts circuit.json --config examples/nema17.json --out runs/automatic --mode auto --plan-only
-bun src/cli.ts circuit.json --config examples/nema17.json --out runs/local --mode local
+bun src/cli.ts circuit.json --config examples/nema17.json --out runs/local --mode local --plan-only
 bun src/cli.ts circuit.json --config examples/nema17.json --out runs/full --mode full
 ```
 
-Use a fresh output directory per invocation. The example targets the routed [NEMA17 controller](https://tscircuit.com/tscircuit/nema17-motor-controller) and independently excites the DRV8825 VMA and VMB supply pads against the exposed ground pad. Each source is one sequential solve. Local mode clips every layer at its rectangle in board mm. Full mode retains the whole PCB for each excitation. Use `--source 2` to run just VMB. The report is saved after each source so completed results survive a later failure. The 50 Ω ports, coarse 0.3 mm grid and DC–6 GHz Gaussian pulse are exploratory choices. Review the layer stack, grid, excitation and loads for your board.
+Use a fresh output directory per invocation. The example targets the routed [NEMA17 controller](https://tscircuit.com/tscircuit/nema17-motor-controller) and independently excites the DRV8825 VMA and VMB supply pads against the exposed ground pad. Each source is one sequential solve. Local mode clips every layer at its rectangle in board mm. Full mode retains the whole PCB for each excitation. Use `--source 2` to run just VMB. The report is saved after each source so completed results survive a later failure. The 50 Ω ports, 0.11 mm in-plane grid and DC–6 GHz Gaussian pulse are exploratory choices. Review the layer stack, grid, excitation and loads for your board.
 
 Auto mode ignores manual rectangles and selects a region for each configured pad pair. It keeps the complete feed and return copper, unlabelled conductors, source footprints and nearby shunt passives. Missing source net labels force a full-board solve. Both NEMA17 sources now select the full board. Configure `passiveRadiusMm` (default 5) and `paddingMm` (default 2) globally or per source. Inspect `selection` in the plan for included passives and possible copper cuts. Repeat with larger padding or full mode to check sensitivity. You still choose the excitation and impedance.
 
@@ -40,7 +40,11 @@ bun src/convergence.ts runs/coarse/source-1 runs/fine/source-1
 
 The command reports the relative change in complex input impedance at each sampled sweep bin and the relative L2 error of the complex E and H vectors interpolated onto a common 21 × 21 grid 2 mm above the substrate. Each norm uses the finer solution as reference. The initial numerical targets are 5% for impedance and 10% for each field at every requested frequency. It exits nonzero outside tolerance or on invalid comparisons. Snapped passive endpoints can move within their pads. The example refines the in-plane grid only. Repeat with another refinement, inspect port passivity and verify meshed connectivity before interpreting field stability. These thresholds do not validate hardware accuracy.
 
-### NEMA17 pilot
+The example enables `uniformXY` and `verifyConnectivity`. The latter checks the actual openEMS metal edges for open or bridged source nets after a solve. It requires labelled nets. Deliberately cropping a terminal net can fail this check. Review `connectivity.json` before comparing runs.
+
+### Superseded NEMA17 pilot
+
+**Discard the historical field and impedance values below for design decisions.** The original planner placed inner copper off the rounded grid. The corrected planner aligns these elevations. A separate 0.24 mm grid also bridged the source and reference in the openEMS metal export.
 
 The routed registry build `62c92971-977c-4a87-93f1-c354107fa6a9` with source 1 on openEMS 0.37 took 384 seconds on a Linux laptop using five solver threads, partly under concurrent load. It reached −40.08 dB after 133,988 steps. The planner counted 258,622 cells between mesh lines and openEMS reported 273,240 grid points. There were 6,874 unused copper primitive warnings. Copper pours are decomposed into many small polygons, so this count does not directly indicate missing nets. Check the discretized copper before trusting the fields. Reaching the time-domain decay criterion alone does not establish mesh or region convergence.
 

@@ -1,5 +1,7 @@
 {
-  "meshRes": 0.3,
+  "meshRes": 0.11,
+  "uniformXY": true,
+  "verifyConnectivity": true,
   "snapPassives": true,
   "timestepFactor": 0.8,
   "fStopGHz": 6,
