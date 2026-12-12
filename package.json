@@ -13,19 +13,9 @@
     "@biomejs/biome": "^1.9.4",
     "@types/bun": "^1.4.5",
     "@types/react": "^19.3.3",
-    "bun-match-svg": "^0.0.17",
-    "circuit-to-svg": "0.0.475",
     "react": "19.3.1",
     "tscircuit": "^0.0.3315",
     "typescript": "5.9.3"
   },
-  "exports": "./src/index.ts",
-  "dependencies": {
-    "@tscircuit/circuit-json-util": "^0.0.137",
-    "@tscircuit/math-utils": "0.0.39",
-    "@tscircuit/solver-utils": "0.0.25",
-    "circuit-json": "^0.0.567",
-    "graphics-debug": "0.0.101",
-    "transformation-matrix": "^2.16.1"
-  }
+  "exports": "./src/index.ts"
 }
