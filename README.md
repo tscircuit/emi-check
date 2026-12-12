@@ -116,3 +116,34 @@ The table compares the same 79.32 mm XIN route across all four return-path snaps
 | [Slot](tests/__snapshots__/clock-board-return-slot.snap.svg) | 127.87 | 12.23 | 35.92 | +44.10 | +36.91 | 9.21 |
 
 The tests also exercise isolated ground islands, a cable with length alone, and the manual current override. The cache tests confirm two hits when an unrelated resistor moves, two misses when a distant return via moves, and one miss when only XIN’s rise time changes.
+
+## Experimental openEMS near-field simulations
+
+The separate Bun entry point runs real FDTD jobs. It requires the headless planner from [openems-gui PR 3](https://github.com/tscircuit/openems-gui/pull/3) and a Python environment containing openEMS, CSXCAD, NumPy and h5py. No desktop session is needed.
+
+```sh
+export OPENEMS_GUI=/path/to/openems-gui
+export OPENEMS_PYTHON=/path/to/openems-engine/bin/python3
+bun src/fields-cli.ts circuit.json examples/nema17.json estimate --mode full --plan-only
+bun src/fields-cli.ts circuit.json examples/nema17.json automatic --mode auto --plan-only
+bun src/fields-cli.ts circuit.json examples/nema17.json local-run --mode local
+bun src/fields-cli.ts circuit.json examples/nema17.json full-run --mode full
+```
+
+Use a fresh output directory per invocation. The example targets the routed [NEMA17 controller](https://tscircuit.com/tscircuit/nema17-motor-controller) and independently excites the DRV8825 VMA and VMB supply pads against the exposed ground pad. Each source is one sequential solve. Local mode clips every layer at its rectangle in board mm. Full mode retains the whole PCB for each excitation. Use `--source 2` to run just VMB. The report is saved after each source so completed results survive a later failure. The 50 Ω ports, coarse 0.3 mm grid and DC–6 GHz Gaussian pulse are exploratory choices. Review the layer stack, grid, excitation and loads for your board.
+
+Auto mode ignores manual rectangles and selects a region for each configured pad pair. It takes the source components and nearby passives between their nets, adds a margin, then clips to the board. Configure `passiveRadiusMm` (default 5) and `paddingMm` (default 2) globally or per source. Inspect `selection` in the plan for included passives and possible trace cuts. Repeat with larger padding or full mode to check sensitivity. You still choose the excitation and impedance.
+
+Each job saves its inputs, mesh statistics, solver log, raw results and field volumes. The report records the largest complex vector magnitude and location anywhere in each volume at each requested frequency, including the feed. Values use the solver's raw excitation scaling. Inspect hitStepLimit, unusedPrimitives and solverWarnings before interpreting any peak. Refine the mesh and expand the region to check stability. Cuts leave conductors open, the substrate uses a bounding rectangle and the example omits motor, cable and switching models. Never sum local peaks or use them for regulatory margins.
+
+### NEMA17 pilot
+
+The routed registry build `62c92971-977c-4a87-93f1-c354107fa6a9` with source 1 on openEMS 0.37 took 384 seconds on a Linux laptop using five solver threads, partly under concurrent load. It reached −40.08 dB after 133,988 steps. The planner counted 258,622 cells between mesh lines and openEMS reported 273,240 grid points. There were 6,874 unused copper primitive warnings. Copper pours are decomposed into many small polygons, so this count does not directly indicate missing nets. Check the discretized copper before trusting the fields. Reaching the time-domain decay criterion alone does not establish mesh or region convergence.
+
+The current example enables passive terminal snapping and a timestep factor of 0.8 after non-finite energy appeared on the original full-board grid. The earlier pilot above used the original mesh. The registry build includes a ferrite rated at 600 Ω at 100 MHz. The headless importer approximates this with a constant resistance, so review that assumption before interpreting other frequencies.
+
+### Full-board comparison with automatic regions
+
+On the same registry build, both revised full-board jobs reached the −40 dB stopping criterion. VMA took 78.5 minutes and VMB 77.6 minutes with five threads each. Automatic jobs took 12.4 and 10.9 minutes with two threads each under concurrent load. Those timings include grid construction.
+
+The selected regions cut power and ground conductors. At the 105 MHz sweep bin, VMA input impedance magnitude was 8.55 Ω locally versus 2.34 Ω on the full board. At 1005 MHz it was 1168 Ω versus 24.2 Ω. Use auto for exploration only. Mesh refinement and connectivity checks remain necessary on the full board too. Each full run reported three unused via primitives and over 36,000 unused copper polygons, and peak |S11| slightly exceeded one.
