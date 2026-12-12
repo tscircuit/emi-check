@@ -1,3 +1,4 @@
+import { compareMeshes, probe } from "../src/convergence"
 import { expect, test } from "bun:test"
 import { fieldPeaks, summarize } from "../src/openems"
 import { mkdtemp, rm } from "node:fs/promises"
@@ -136,8 +137,8 @@ test.skipIf(!process.env.OPENEMS_GUI)(
       expect(auto.jobs).toHaveLength(2)
       expect(auto.jobs[0].selection.region).not.toEqual(region)
       expect(auto.jobs[0].stats.region).toEqual(auto.jobs[0].selection.region)
-      expect(auto.jobs[0].stats.cells).toBeLessThan(full.jobs[0].stats.cells)
-      expect(auto.jobs[0].stats.region).not.toEqual(auto.jobs[1].stats.region)
+      expect(auto.jobs[0].selection.fullBoard).toBe(true)
+      expect(auto.jobs[1].stats.region).toEqual(full.jobs[0].stats.region)
       expect(local.jobs).toHaveLength(2)
       expect(full.jobs).toHaveLength(1)
       expect(full.jobs[0].job.pads).toEqual(local.jobs[1].job.pads)
@@ -161,13 +162,13 @@ test.skipIf(!process.env.OPENEMS_GUI || !process.env.OPENEMS_PYTHON)(
     try {
       const board = join(dir, "board.json")
       await Bun.write(board, JSON.stringify(await makeBoard()))
-      async function run(maxTimesteps: number) {
-        const output = join(dir, String(maxTimesteps))
+      async function run(maxTimesteps: number, meshRes = 0.4) {
+        const output = join(dir, maxTimesteps + "-" + meshRes)
         const config = output + ".json"
         await Bun.write(
           config,
           JSON.stringify({
-            meshRes: 0.4,
+            meshRes,
             fStopGHz: 6,
             freqsGHz: [0.1, 0.5, 1],
             threads: 2,
@@ -190,7 +191,7 @@ test.skipIf(!process.env.OPENEMS_GUI || !process.env.OPENEMS_PYTHON)(
         const message = await new Response(proc.stderr).text()
         const code = await proc.exited
         const report = await Bun.file(join(output, "report.json")).json()
-        return { code, message, report }
+        return { code, message, report, output }
       }
       const solved = await run(50000)
       expect(solved.code, solved.message).toBe(0)
@@ -207,6 +208,13 @@ test.skipIf(!process.env.OPENEMS_GUI || !process.env.OPENEMS_PYTHON)(
         for (const sample of field.samples)
           expect(sample.peakMagnitude).toBeGreaterThan(0)
       }
+      const refined = await run(50000, 0.3)
+      expect(refined.code, refined.message).toBe(0)
+      const coarse = join(solved.output, "source-1")
+      const fine = join(refined.output, "source-1")
+      const comparison = await compareMeshes(coarse, fine)
+      expect(comparison.samples).toHaveLength(3)
+      await expect(compareMeshes(fine, coarse)).rejects.toThrow("finer mesh")
       const partial = await run(1500)
       expect(partial.code).toBe(1)
       expect(partial.message).toContain("decay target")
@@ -217,3 +225,16 @@ test.skipIf(!process.env.OPENEMS_GUI || !process.env.OPENEMS_PYTHON)(
   },
   120000,
 )
+
+test("interpolates complex fields at a fixed physical position", () => {
+  expect(probe(field, data, 0, [1.5, 3.5, 5.5])).toEqual([
+    -3 / 16,
+    0,
+    0,
+    0,
+    0,
+    4 / 16,
+  ])
+  expect(probe(field, data, 1, [1, 4, 5])).toEqual([-5, 0, 0, 0, 0, 0])
+  expect(() => probe(field, data, 0, [1, 4, 7])).toThrow("outside")
+})

@@ -44,7 +44,7 @@ try {
         console.warn(warning)
       if (job.selection?.possibleCutNets.length)
         console.warn(
-          "Possible trace cuts:",
+          "Possible copper cuts:",
           job.selection.possibleCutNets.join(", "),
         )
     }
