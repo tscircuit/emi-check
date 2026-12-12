@@ -53,6 +53,12 @@ export function fieldPeaks(field: Field, data: Int16Array) {
 
 export async function summarize(dir: string) {
   const log = await Bun.file(join(dir, "solver.log")).text()
+  // openEMS can exit zero and print "end-criteria ... reached" on NaN.
+  // The field exporter replaces non-finite samples with zeros.
+  if (/^(?:.*Energy:|RunFDTD:).*?(?:nan|inf(?:inity)?)(?:dB|\b)/im.test(log))
+    throw new Error(
+      `Non-finite openEMS energy in ${dir}. Discard these fields and review the mesh and component models.`,
+    )
   const results = await Bun.file(join(dir, "results.json")).json()
   const fields: Field[] = results.fields["1"] ?? []
   const peaks = await Promise.all(

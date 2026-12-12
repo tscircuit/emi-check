@@ -52,6 +52,19 @@ test("keeps solver limits visible and rejects incomplete E/H results", async () 
       unusedPrimitives: 2,
       seconds: 123,
     })
+    const log = join(dir, "solver.log")
+    await Bun.write(
+      log,
+      "RunFDTD: end-criteria of -40.00dB reached after 6513 timesteps (-nandB)",
+    )
+    await expect(summarize(dir)).rejects.toThrow("Non-finite")
+    await Bun.write(log, "[@ 2s] Timestep: 4342 || Energy: ~  -nan (-  nandB)")
+    await expect(summarize(dir)).rejects.toThrow("Non-finite")
+    await Bun.write(
+      log,
+      "RunFDTD: end-criteria of -40.00dB reached after 133988 timesteps (-40.08dB)",
+    )
+    expect((await summarize(dir)).finalDecayDb).toBe(-40.08)
     fields.pop()
     await write()
     await expect(summarize(dir)).rejects.toThrow("Missing H")
