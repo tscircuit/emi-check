@@ -63,14 +63,20 @@ export async function summarize(dir: string) {
       return { quantity, samples: fieldPeaks(field, new Int16Array(bytes)) }
     }),
   )
-  const iterations = /Time for (\d+) iterations/.exec(log)?.[1]
+  const timing = /Time for (\d+) iterations with ([\d.]+) cells/.exec(log)
+  const decay =
+    /end-criteria of [-\d.]+dB reached after \d+ timesteps \(([-\d.]+)dB\)/.exec(
+      log,
+    )
   const warnings = [
     ...new Set(log.split("\n").filter((line) => /warning/i.test(line))),
   ]
   return {
     ...(await Bun.file(join(dir, "plan.json")).json()),
     seconds: results.runs[0].seconds,
-    iterations: iterations ? Number(iterations) : null,
+    iterations: timing ? Number(timing[1]) : null,
+    solverCells: timing ? Number(timing[2]) : null,
+    finalDecayDb: decay ? Number(decay[1]) : null,
     hitStepLimit: /timesteps was reached before/i.test(log),
     unusedPrimitives: log.match(/Unused primitive/g)?.length ?? 0,
     solverWarnings: warnings,
@@ -83,7 +89,10 @@ export async function simulateEmi(
   config: string,
   mode: string,
   output: string,
-  planOnly = false,
+  {
+    planOnly = false,
+    sourceNumber,
+  }: { planOnly?: boolean; sourceNumber?: number } = {},
 ) {
   if (mode !== "local" && mode !== "full")
     throw new Error("Choose local or full mode")
@@ -92,10 +101,24 @@ export async function simulateEmi(
   const { sources, ...settings } = await Bun.file(config).json()
   if (!Array.isArray(sources) || !sources.length)
     throw new Error("Expected at least one source")
+  if (
+    sourceNumber !== undefined &&
+    (!Number.isSafeInteger(sourceNumber) ||
+      sourceNumber < 1 ||
+      sourceNumber > sources.length)
+  )
+    throw new Error("Source number must be between 1 and " + sources.length)
   const out = resolve(output)
   await mkdir(out, { recursive: true })
   const jobs = []
+  const metadata = {
+    engine: "openEMS",
+    mode,
+    planOnly,
+    expectedJobs: sourceNumber === undefined ? sources.length : 1,
+  }
   for (const [i, source] of sources.entries()) {
+    if (sourceNumber !== undefined && i + 1 !== sourceNumber) continue
     if (mode === "local" && !source.region)
       throw new Error("Local jobs require region bounds")
     const dir = join(out, `source-${i + 1}`)
@@ -139,8 +162,10 @@ export async function simulateEmi(
       result = await summarize(dir)
     }
     jobs.push({ dir, job, ...result })
+    await Bun.write(
+      join(out, "report.json"),
+      JSON.stringify({ ...metadata, jobs }, null, 2),
+    )
   }
-  const report = { engine: "openEMS", mode, planOnly, jobs }
-  await Bun.write(join(out, "report.json"), JSON.stringify(report, null, 2))
-  return report
+  return { ...metadata, jobs }
 }
