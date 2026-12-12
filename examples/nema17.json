@@ -1,5 +1,7 @@
 {
   "meshRes": 0.3,
+  "snapPassives": true,
+  "timestepFactor": 0.8,
   "fStopGHz": 6,
   "freqsGHz": [0.1, 0.5, 1],
   "threads": 5,

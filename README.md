@@ -139,3 +139,5 @@ Each job saves its inputs, mesh statistics, solver log, raw results and field vo
 ### NEMA17 pilot
 
 The routed registry build `62c92971-977c-4a87-93f1-c354107fa6a9` with source 1 on openEMS 0.37 took 384 seconds on a Linux laptop using five solver threads, partly under concurrent load. It reached −40.08 dB after 133,988 steps. The planner counted 258,622 cells between mesh lines and openEMS reported 273,240 grid points. There were 6,874 unused copper primitive warnings. Copper pours are decomposed into many small polygons, so this count does not directly indicate missing nets. Check the discretized copper before trusting the fields. Reaching the time-domain decay criterion alone does not establish mesh or region convergence.
+
+The current example enables passive terminal snapping and a timestep factor of 0.8 after non-finite energy appeared on the original full-board grid. The earlier pilot above used the original mesh. The registry build includes a ferrite rated at 600 Ω at 100 MHz. The headless importer approximates this with a constant resistance, so review that assumption before interpreting other frequencies.
