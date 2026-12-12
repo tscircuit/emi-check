@@ -94,8 +94,8 @@ export async function simulateEmi(
     sourceNumber,
   }: { planOnly?: boolean; sourceNumber?: number } = {},
 ) {
-  if (mode !== "local" && mode !== "full")
-    throw new Error("Choose local or full mode")
+  if (mode !== "local" && mode !== "full" && mode !== "auto")
+    throw new Error("Choose auto, local or full mode")
   const root = process.env.OPENEMS_GUI
   if (!root) throw new Error("Set OPENEMS_GUI to the openems-gui checkout")
   const { sources, ...settings } = await Bun.file(config).json()
@@ -127,7 +127,7 @@ export async function simulateEmi(
     const job = {
       ...settings,
       ...source,
-      region: mode === "full" ? null : source.region,
+      region: mode === "full" ? null : mode === "auto" ? "auto" : source.region,
     }
     await Bun.write(spec, JSON.stringify(job, null, 2))
     const planner = Bun.spawn(

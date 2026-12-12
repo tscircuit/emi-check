@@ -96,6 +96,14 @@ test.skipIf(!process.env.OPENEMS_GUI)(
         planOnly: true,
         sourceNumber: 2,
       })
+      const auto = await simulateEmi(board, config, "auto", join(dir, "auto"), {
+        planOnly: true,
+      })
+      expect(auto.jobs).toHaveLength(2)
+      expect(auto.jobs[0].selection.region).not.toEqual(region)
+      expect(auto.jobs[0].stats.region).toEqual(auto.jobs[0].selection.region)
+      expect(auto.jobs[0].stats.cells).toBeLessThan(full.jobs[0].stats.cells)
+      expect(auto.jobs[0].stats.region).not.toEqual(auto.jobs[1].stats.region)
       expect(local.jobs).toHaveLength(2)
       expect(full.jobs).toHaveLength(1)
       expect(full.jobs[0].job.pads).toEqual(local.jobs[1].job.pads)

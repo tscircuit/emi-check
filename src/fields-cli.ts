@@ -12,7 +12,7 @@ const { positionals, values } = parseArgs({
 })
 if (positionals.length !== 3)
   throw new Error(
-    "Usage: bun src/fields-cli.ts board.json config.json output-dir [--mode local|full] [--source 1] [--plan-only]",
+    "Usage: bun src/fields-cli.ts board.json config.json output-dir [--mode auto|local|full] [--source 1] [--plan-only]",
   )
 const [board, config, output] = positionals
 await simulateEmi(board, config, values.mode, output, {
