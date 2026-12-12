@@ -1,7 +1,7 @@
 import { mkdir, open } from "node:fs/promises"
 import { join, resolve } from "node:path"
 
-type Field = {
+export type Field = {
   quantity: "E" | "H"
   file: string
   x: number[]
