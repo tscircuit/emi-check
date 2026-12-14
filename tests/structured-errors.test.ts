@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { mkdtemp, rm } from "node:fs/promises"
+import { access, mkdir, mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { processFailure } from "../src/emi-error"
@@ -124,4 +124,88 @@ test("preserves native events and opaque diagnostics without matching message wo
     message: "native failure",
     diagnostics: log,
   })
+})
+
+test("validates all selected sources before creating output directories or launching the planner", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "emi-preflight-"))
+  const previousOpenEmsGui = process.env.OPENEMS_GUI
+  try {
+    const board = join(dir, "board.json")
+    const config = join(dir, "config.json")
+    const out = join(dir, "out")
+    const fakeGui = join(dir, "openems-gui")
+    const marker = join(dir, "planner-invoked.log")
+
+    await mkdir(join(fakeGui, "scripts"), { recursive: true })
+    await Bun.write(
+      join(fakeGui, "scripts/plan-fields.ts"),
+      `import { appendFile } from "node:fs/promises"
+import { join } from "node:path"
+const [, , , specPath, sourceDir] = process.argv
+const job = await Bun.file(specPath).json()
+await appendFile(${JSON.stringify(marker)}, sourceDir + "\\n")
+await Bun.write(
+  join(sourceDir, "plan.json"),
+  JSON.stringify({ model: job.model, components: job.components, stats: { cells: 1 } }),
+)
+`,
+    )
+
+    await Bun.write(board, JSON.stringify(await makeBoard()))
+    await Bun.write(
+      config,
+      JSON.stringify({
+        ...fixture,
+        sources: [
+          fixture.sources[0],
+          { ...fixture.sources[0], model: { ...fixture.model, epsR: 3 } },
+        ],
+      }),
+    )
+
+    process.env.OPENEMS_GUI = fakeGui
+    await expect(
+      simulateEmi(board, config, "full", out, { planOnly: true }),
+    ).rejects.toMatchObject({
+      errorData: {
+        error_type: "conflicting_inputs",
+        property_path: "pcb_stackup.layers[1].relative_permittivity",
+      },
+    })
+
+    await expect(access(out)).rejects.toThrow()
+    expect(await Bun.file(marker).exists()).toBe(false)
+
+    // Missing OPENEMS_GUI must also fail before creating output directories.
+    await Bun.write(
+      config,
+      JSON.stringify({
+        ...fixture,
+        sources: [fixture.sources[0], { ...fixture.sources[0] }],
+      }),
+    )
+    delete process.env.OPENEMS_GUI
+    await expect(
+      simulateEmi(board, config, "full", out, { planOnly: true }),
+    ).rejects.toMatchObject({
+      errorData: {
+        error_type: "missing_environment",
+        property_path: "OPENEMS_GUI",
+      },
+    })
+    await expect(access(out)).rejects.toThrow()
+
+    // Retrying with a fixed config and OPENEMS_GUI into the same output path succeeds cleanly.
+    process.env.OPENEMS_GUI = fakeGui
+    const report = await simulateEmi(board, config, "full", out, {
+      planOnly: true,
+    })
+    expect(report.jobs).toHaveLength(2)
+    expect(await Bun.file(join(out, "source-1/plan.json")).exists()).toBe(true)
+    expect(await Bun.file(join(out, "source-2/plan.json")).exists()).toBe(true)
+  } finally {
+    if (previousOpenEmsGui === undefined) delete process.env.OPENEMS_GUI
+    else process.env.OPENEMS_GUI = previousOpenEmsGui
+    await rm(dir, { recursive: true, force: true })
+  }
 })

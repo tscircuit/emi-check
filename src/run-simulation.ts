@@ -57,7 +57,6 @@ export async function runSimulation(
   const root = process.env.OPENEMS_GUI
   const plans = []
   const out = resolve(output)
-  await mkdir(out, { recursive: true })
   if (await Bun.file(join(out, "report.json")).exists())
     throw failure(
       "output_error",
@@ -70,6 +69,7 @@ export async function runSimulation(
     planOnly,
     expectedJobs: sourceNumber === undefined ? sources.length : 1,
   }
+  const selected = []
   for (const [i, source] of sources.entries()) {
     if (sourceNumber !== undefined && i + 1 !== sourceNumber) continue
     if (!source || typeof source !== "object" || Array.isArray(source))
@@ -80,9 +80,6 @@ export async function runSimulation(
       )
     if (mode === "local" && !source.region)
       throw failure("invalid_job", "Local jobs require region bounds", "region")
-    const dir = join(out, `source-${i + 1}`)
-    await mkdir(dir)
-    const spec = join(dir, "job.json")
     const job = {
       ...settings,
       ...source,
@@ -101,12 +98,19 @@ export async function runSimulation(
         "components",
       )
     checkMaterial(layers, job.model)
-    if (!root)
-      throw failure(
-        "missing_environment",
-        "Set OPENEMS_GUI to the openems-gui checkout",
-        "OPENEMS_GUI",
-      )
+    selected.push({ sourceNumber: i + 1, job })
+  }
+  if (!root)
+    throw failure(
+      "missing_environment",
+      "Set OPENEMS_GUI to the openems-gui checkout",
+      "OPENEMS_GUI",
+    )
+  await mkdir(out, { recursive: true })
+  for (const { sourceNumber: selectedNumber, job } of selected) {
+    const dir = join(out, `source-${selectedNumber}`)
+    await mkdir(dir)
+    const spec = join(dir, "job.json")
     await Bun.write(spec, JSON.stringify(job, null, 2))
     const planner = Bun.spawn(
       [
@@ -122,7 +126,12 @@ export async function runSimulation(
     const diagnostics = await new Response(planner.stderr).text()
     const status = await planner.exited
     if (status)
-      throw processFailure("planner_failed", i + 1, status, diagnostics)
+      throw processFailure(
+        "planner_failed",
+        selectedNumber,
+        status,
+        diagnostics,
+      )
     if (diagnostics) console.error(diagnostics)
     const plan = await Bun.file(join(dir, "plan.json"))
       .json()
@@ -137,7 +146,7 @@ export async function runSimulation(
         "planner_failed",
         "Planner did not confirm model and components. Check OPENEMS_GUI revision.",
       )
-    plans.push({ dir, job, plan, root, sourceNumber: i + 1 })
+    plans.push({ dir, job, plan, root, sourceNumber: selectedNumber })
   }
   // Check every selected source before starting a potentially expensive solve.
   for (const { dir, job, plan, root, sourceNumber } of plans) {
