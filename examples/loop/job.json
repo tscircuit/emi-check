@@ -1,0 +1,41 @@
+{
+  "model": {
+    "basis": "Illustrative loop coupon. Preset core and ideal copper sheets, assumed constant loss for a numerical exercise only. R1 unpopulated for a 50 ohm probe. R2 ideal 50 ohm load.",
+    "layerZMm": [1.43, 0],
+    "epsR": 4.42,
+    "dielectricConductivitySm": 0.015,
+    "copper": {
+      "model": "pec"
+    },
+    "excitation": "gaussian-dc",
+    "boundary": "PML_8",
+    "marginXY": 10,
+    "marginZ": 10,
+    "cellsPerWavelength": 15,
+    "substrateCells": 4,
+    "fieldHeightMm": 4.8,
+    "fieldStrideXY": 1,
+    "endCriteriaDb": -40,
+    "freqPoints": 401,
+    "portStartHz": 1
+  },
+  "uniformXY": false,
+  "snapPassives": false,
+  "verifyConnectivity": false,
+  "timestepFactor": 1,
+  "meshRes": 0.4,
+  "fStopGHz": 6,
+  "freqsGHz": [0.1, 0.5, 1],
+  "threads": 2,
+  "maxTimesteps": 50000,
+  "sources": [
+    {
+      "pads": ["R1.pin1", "R1.pin2"],
+      "impedance": 50,
+      "components": {
+        "R1": "port",
+        "R2": "ideal"
+      }
+    }
+  ]
+}

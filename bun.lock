@@ -12,6 +12,7 @@
         "@types/bun": "^1.4.5",
         "@types/react": "^19.3.3",
         "react": "19.3.1",
+        "three": "0.179.1",
         "tscircuit": "^0.0.3315",
         "typescript": "5.9.3",
       },
