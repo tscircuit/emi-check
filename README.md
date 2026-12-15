@@ -46,6 +46,8 @@ bun src/convergence.ts runs/full/source-1 runs/fine/source-1 examples/comparison
 
 The third argument is required. Specify the observation height above the top layer in mm, the number of points per side and acceptable relative errors for impedance and fields. The example criteria belong to the synthetic fixture. The command compares complex impedance and interpolated E/H vectors using the finer run as reference. It exits unsuccessfully outside tolerance. Passing demonstrates numerical agreement at the sampled points. Hardware accuracy requires independent validation.
 
+Keep the same board population and snapping settings for both runs. Passive terminals must match exactly unless the planner snaps them (`snapPassives` or `uniformXY`). In that case the layer must still match, and the two grids must allow a common original XY position for each terminal. This check cannot distinguish placements that snap to the same lines.
+
 ## Handling errors
 
 Circuit JSON can describe a board without a stackup. Both EMI planning and solving require one `pcb_stackup` linked by `pcb_board_id`. The TSX fixture uses `fabricatorPreset="jlcpcb_standard"` to emit it. Supply an explicit simulation model as well. Stackup checks cover copper count and order, dielectric separation, declared permittivity and finite-sheet copper properties. The solver still uses your explicit sheet elevations and homogeneous conductivity. Check their physical basis separately.

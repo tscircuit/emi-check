@@ -288,3 +288,100 @@ test("mesh comparison requires an explicit sampling plane and tolerances", async
     }),
   ).rejects.toThrow("tolerances")
 })
+
+test("compares the same load placement, allowing in-pad grid snapping", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "emi-loads-"))
+  try {
+    const coarse = join(dir, "coarse")
+    const fine = join(dir, "fine")
+    const fields = [field, magneticField]
+    const freqs = field.frames.map(({ f }) => f)
+    const dumps = fields.map(({ quantity }) => ({ quantity, freqs }))
+    const port = { re: [50, 50], im: [0, 0] }
+    const prepare = async (path: string, cells: number) => {
+      const write = (file: string, value: unknown) =>
+        Bun.write(join(path, file + ".json"), JSON.stringify(value))
+      await write("plan", { stats: { cells } })
+      await Bun.write(join(path, "solver.log"), completedLog)
+      for (const f of fields)
+        await Bun.write(join(path, f.file), new Uint8Array(data.buffer))
+      await write("results", {
+        fields: { 1: fields },
+        runs: [{ seconds: 1 }],
+        freq: freqs,
+        s: { "1_1": { re: [0, 0], im: [0, 0] } },
+        zin: { 1: port },
+      })
+      return write
+    }
+    const a = await prepare(coarse, 100)
+    const b = await prepare(fine, 300)
+    const compare = () => compareMeshes(coarse, fine, criteria)
+    const sim = (
+      mesh: { x: number[]; y: number[] },
+      start: number[],
+      stop: number[],
+    ) => ({
+      substrate: { start: [1, 3, 0], stop: [2, 4, 3.5] },
+      end_criteria_db: -40,
+      dumps,
+      mesh,
+      lumped: [
+        { name: "C2", kind: "C", value: 1e-11, direction: "x", start, stop },
+      ],
+    })
+    const wide = { x: [1, 1.5, 2], y: [3, 3.5, 4] }
+    const narrow = {
+      x: [1, 1.2, 1.4, 1.6, 1.8, 2],
+      y: [3, 3.2, 3.4, 3.6, 3.8, 4],
+    }
+    await a("job", { meshRes: 0.5 })
+    await b("job", { meshRes: 0.2 })
+    await a("sim", sim(wide, [1.25, 3.6, 3.5], [1.75, 3.6, 3.5]))
+    await b("sim", sim(narrow, [1.25, 3.6, 3.5], [1.75, 3.6, 3.5]))
+    expect((await compare()).withinTolerance).toBe(true)
+    // Moving just one terminal invalidates the comparison even if fields agree.
+    await b("sim", sim(narrow, [1.26, 3.6, 3.5], [1.75, 3.6, 3.5]))
+    await expect(compare()).rejects.toMatchObject({
+      errorData: { error_type: "invalid_comparison" },
+    })
+
+    for (const option of [{ snapPassives: true }, { uniformXY: true }]) {
+      await a("job", { meshRes: 0.5, ...option })
+      await b("job", { meshRes: 0.2, ...option })
+      // Both grids can result from the same [1.25, 1.75] span at y=3.6.
+      await a("sim", sim(wide, [1, 3.5, 3.5], [2, 3.5, 3.5]))
+      await b("sim", sim(narrow, [1.2, 3.6, 3.5], [1.8, 3.6, 3.5]))
+      expect((await compare()).withinTolerance).toBe(true)
+      await b("sim", sim(narrow, [1.2, 3, 3.5], [1.8, 3, 3.5]))
+      await expect(compare()).rejects.toThrow("loads")
+      await b("sim", sim(narrow, [1.2, 3.6, 3.5], [1.4, 3.6, 3.5]))
+      await expect(compare()).rejects.toThrow("loads")
+      await b("sim", sim(narrow, [1.2, 3.6, 0], [1.8, 3.6, 0]))
+      await expect(compare()).rejects.toThrow("loads")
+      await b("sim", sim(narrow, [1.25, 3.6, 3.5], [1.8, 3.6, 3.5]))
+      await expect(compare()).rejects.toMatchObject({
+        errorData: { error_type: "invalid_results" },
+        message: "Snapped load terminal is off the mesh",
+      })
+    }
+    // At y=3.33, nearest-line rounding picks the lower line on one mesh
+    // and the upper line on the other, despite equal rounded midpoints.
+    await a("job", { meshRes: 0.5, snapPassives: true })
+    await b("job", { meshRes: 0.2, snapPassives: true })
+    const y1 = [3, 3.08, 3.58, 4]
+    const y2 = [3, 3.28, 3.38, 4]
+    const nearest = (lines: number[]) =>
+      lines.reduce((p, v) => (Math.abs(v - 3.33) < Math.abs(p - 3.33) ? v : p))
+    const atY = (x: number[], y: number[], v: number) =>
+      sim({ x, y }, [x[0], v, 3.5], [x.at(-1)!, v, 3.5])
+    await a("sim", atY(wide.x, y1, nearest(y1)))
+    await b("sim", atY(narrow.x, y2, nearest(y2)))
+    expect((await compare()).withinTolerance).toBe(true)
+    // Two different lines of the very same grid cannot share a source.
+    await b("sim", atY(narrow.x, y1, y1[2]))
+    await expect(compare()).rejects.toThrow("loads")
+  } finally {
+    await rm(dir, { recursive: true })
+  }
+})

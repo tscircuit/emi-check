@@ -35,6 +35,51 @@ export function probe(
   return result
 }
 
+type Load = {
+  name: string
+  kind: string
+  value: number
+  direction: string
+  start: number[]
+  stop: number[]
+}
+
+type Span = {
+  lo: number
+  hi: number
+  cell?: { prev: number; at: number; next: number }
+}
+
+// Invert the planner's XY snapping. Each end of a gap moves out to the
+// next line. Both runs use the same edge offset, so it cancels when
+// comparing spans. The shared transverse coordinate uses the nearest line.
+function originalSpan(lines: number[], at: number, other: number): Span {
+  const i = lines.indexOf(at)
+  if (i < 0)
+    throw failure("invalid_results", "Snapped load terminal is off the mesh")
+  const prev = lines[i - 1] ?? -Infinity
+  const next = lines[i + 1] ?? Infinity
+  if (at < other) return { lo: at, hi: next }
+  if (at > other) return { lo: prev, hi: at }
+  return {
+    lo: (prev + at) / 2,
+    hi: (at + next) / 2,
+    cell: { prev, at, next },
+  }
+}
+
+function overlap(a: Span, b: Span) {
+  const [left, right] = a.lo <= b.lo ? [a, b] : [b, a]
+  if (left.hi > right.lo) return true
+  const l = left.cell
+  const r = right.cell
+  // At a midpoint the same two lines always break a tie the same way.
+  // With different spacings, rounded distances can favor opposite sides.
+  if (!l || !r || (l.next === r.at && r.prev === l.at)) return false
+  const scale = Math.max(1, Math.abs(l.at), Math.abs(r.at))
+  return right.lo - left.hi <= 4 * Number.EPSILON * scale
+}
+
 async function read(dir: string) {
   const summary = await summarize(dir)
   if (!summary.reachedDecayTarget)
@@ -42,7 +87,8 @@ async function read(dir: string) {
   const json = (name: string) => Bun.file(join(dir, name + ".json")).json()
   const { mesh, threads, dumps, lumped, max_timesteps, ...physics } =
     await json("sim")
-  const { meshRes, pads, snapPassives, verifyConnectivity } = await json("job")
+  const { meshRes, pads, snapPassives, uniformXY, verifyConnectivity } =
+    await json("job")
   const audit = Bun.file(join(dir, "connectivity.json"))
   if (
     (verifyConnectivity || (await audit.exists())) &&
@@ -61,18 +107,28 @@ async function read(dir: string) {
       }
     }),
   )
+  const spans: Span[] = []
   const components = lumped.map(
-    ({ name, kind, value, direction }: Record<string, unknown>) => ({
-      name,
-      kind,
-      value,
-      direction,
-    }),
+    ({ name, kind, value, direction, start, stop }: Load) => {
+      const part = { name, kind, value, direction }
+      if (!snapPassives && !uniformXY) return { ...part, start, stop }
+      for (const [p, q] of [
+        [start, stop],
+        [stop, start],
+      ]) {
+        spans.push(
+          originalSpan(mesh.x, p[0], q[0]),
+          originalSpan(mesh.y, p[1], q[1]),
+        )
+      }
+      return { ...part, startZ: start[2], stopZ: stop[2] }
+    },
   )
   return {
     summary,
     meshRes,
     volumes,
+    spans,
     model: {
       physics,
       pads,
@@ -113,7 +169,10 @@ export async function compareMeshes(
       throw asEmiError(error, "invalid_results")
     },
   )
-  if (!isDeepStrictEqual(a.model, b.model))
+  if (
+    !isDeepStrictEqual(a.model, b.model) ||
+    a.spans.some((span, i) => !overlap(span, b.spans[i]))
+  )
     throw failure(
       "invalid_comparison",
       "Board geometry, source, loads or sweep changed",
