@@ -1,6 +1,11 @@
 import type { PcbStackup } from "circuit-json"
 import { failure } from "./emi-error"
 
+// Stackup values often arrive via unit conversions (mil/inch -> mm), so
+// exact float equality rejects values that agree up to rounding.
+const disagrees = (a: number, b: number) =>
+  Math.abs(a - b) > 1e-9 * Math.max(1, Math.abs(a), Math.abs(b))
+
 export function checkMaterial(
   layers: PcbStackup["layers"],
   model: {
@@ -15,7 +20,7 @@ export function checkMaterial(
       layer.relative_permittivity != null &&
       typeof model.epsR === "number" &&
       model.epsR >= 1 &&
-      layer.relative_permittivity !== model.epsR
+      disagrees(layer.relative_permittivity, model.epsR)
     )
       throw failure(
         "conflicting_inputs",
@@ -24,7 +29,7 @@ export function checkMaterial(
       )
     if (layer.layer_type === "copper" && model.copper?.model === "sheet") {
       const { conductivitySm, thicknessUm } = model.copper
-      if (thicknessUm != null && layer.thickness !== thicknessUm / 1000)
+      if (thicknessUm != null && disagrees(layer.thickness, thicknessUm / 1000))
         throw failure(
           "conflicting_inputs",
           "Copper thickness disagrees with the sheet model",
@@ -33,7 +38,7 @@ export function checkMaterial(
       if (
         layer.electrical_conductivity_s_per_m != null &&
         conductivitySm != null &&
-        layer.electrical_conductivity_s_per_m !== conductivitySm
+        disagrees(layer.electrical_conductivity_s_per_m, conductivitySm)
       )
         throw failure(
           "conflicting_inputs",
