@@ -3,7 +3,23 @@ import { join } from "node:path"
 import { isDeepStrictEqual } from "node:util"
 import { type Field, summarize } from "./openems"
 
-function bracket(axis: number[], value: number) {
+function bracket(axis: number[], value: number): [number, number][] {
+  if (
+    !axis.length ||
+    !axis.every(Number.isFinite) ||
+    axis.some((v, i) => i > 0 && v <= axis[i - 1])
+  )
+    throw failure(
+      "invalid_results",
+      "Field grid axes must be strictly increasing",
+    )
+  if (!Number.isFinite(value))
+    throw failure("invalid_comparison", "Probe position must be finite")
+  if (axis.length === 1) {
+    if (value !== axis[0])
+      throw failure("invalid_comparison", "Probe outside field volume")
+    return [[0, 1]]
+  }
   const hi = axis.findIndex((v, i) => i > 0 && v >= value)
   if (hi < 1 || value < axis[0])
     throw failure("invalid_comparison", "Probe outside field volume")
@@ -22,8 +38,21 @@ export function probe(
   frame: number,
   position: number[],
 ) {
-  const { x, y, z, scale } = field
+  const { x, y, z, scale, frames } = field
   const n = x.length * y.length * z.length
+  if (
+    !n ||
+    !frames.length ||
+    field.components !== 6 ||
+    !Number.isFinite(scale) ||
+    scale <= 0 ||
+    data.length !== frames.length * 6 * n
+  )
+    throw failure("invalid_results", "Invalid frequency-domain field volume")
+  if (!Number.isInteger(frame) || frame < 0 || frame >= frames.length)
+    throw failure("invalid_comparison", "Probe frame out of range")
+  if (position.length !== 3 || !position.every(Number.isFinite))
+    throw failure("invalid_comparison", "Probe position must be finite")
   const result = Array(6).fill(0)
   for (const [k, w] of bracket(z, position[2]))
     for (const [j, v] of bracket(y, position[1]))
