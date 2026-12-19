@@ -45,11 +45,20 @@ export function readStackup(data: any) {
   const { layers } = parsed.data
   let copper = 0
   let dielectric = false
+  let lastDielectricPath = "pcb_stackup.layers"
   for (const [i, layer] of layers.entries()) {
     const path = `pcb_stackup.layers[${i}]`
     if (layer?.layer_type === "soldermask") continue
-    if (layer.layer_type === "dielectric") dielectric = true
-    else {
+    if (layer.layer_type === "dielectric") {
+      if (copper === 0)
+        throw failure(
+          "invalid_stackup",
+          "Expected separated copper layers in board order",
+          path,
+        )
+      dielectric = true
+      lastDielectricPath = path
+    } else {
       const expected =
         copper === 0
           ? "top"
@@ -66,6 +75,12 @@ export function readStackup(data: any) {
       dielectric = false
     }
   }
+  if (dielectric)
+    throw failure(
+      "invalid_stackup",
+      "Expected separated copper layers in board order",
+      lastDielectricPath,
+    )
   if (copper < 2 || copper !== board.num_layers)
     throw failure(
       "invalid_stackup",

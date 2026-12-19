@@ -32,7 +32,11 @@ try {
     const report = await simulateEmi(board, config, values.mode, output, {
       planOnly: values["plan-only"],
       sourceNumber:
-        values.source === undefined ? undefined : Number(values.source),
+        values.source === undefined
+          ? undefined
+          : values.source.trim() === ""
+            ? Number.NaN
+            : Number(values.source),
     })
     for (const job of report.jobs) {
       const source = job.job.pads.join(" → ")
